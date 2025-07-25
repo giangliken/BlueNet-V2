@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "682840647075",
+    "firebase_url": "https://bluenet-e6525-default-rtdb.firebaseio.com",
+    "project_id": "bluenet-e6525",
+    "storage_bucket": "bluenet-e6525.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:682840647075:android:7f3a146eb73905b7526616",
+        "android_client_info": {
+          "package_name": "com.towkteam.bluenet.bluenet"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "682840647075-3rut7iig5ajkaip3i5fpk1v4reueca1f.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.towkteam.bluenet.bluenet",
+            "certificate_hash": "0a3bfe0e9c88e5744fc63658bd46927f42da5a35"
+          }
+        },
+        {
+          "client_id": "682840647075-fgr64egcufpkp7i2vf5ldrtbossc9cqj.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC79gxl0AV-AEbAzca3iv4sXYR0dUzO72Y"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "682840647075-fgr64egcufpkp7i2vf5ldrtbossc9cqj.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
