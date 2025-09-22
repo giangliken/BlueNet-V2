@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:bluenet/screens/ForgotPasswordScreen.dart';
 import 'package:bluenet/screens/Login.dart';
@@ -16,6 +17,7 @@ import 'screens/student/home_screen.dart';
 import 'screens/ResetPasswordScreen.dart'; // Import màn hình đặt lại mật khẩu
 
 void main() async {
+  HttpOverrides.global = MyHttpOverrides();
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
   bool isLoggedIn = await _loadUserStatus();
@@ -26,6 +28,15 @@ void main() async {
 
   runApp(MyApp(isLoggedIn: isLoggedIn, userData: userData));
   //addLopHocSample();
+}
+
+class MyHttpOverrides extends HttpOverrides {
+  @override
+  HttpClient createHttpClient(SecurityContext? context) {
+    return super.createHttpClient(context)
+      ..badCertificateCallback =
+          (X509Certificate cert, String host, int port) => true;
+  }
 }
 
 Future<bool> _loadUserStatus() async {

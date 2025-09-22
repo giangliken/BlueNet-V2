@@ -23,9 +23,9 @@ class _TState extends State<T> {
   @override
   void initState() {
     super.initState();
-    role = widget.userData['doituong'] ?? 'sinh viên'; // Nếu không có vai trò thì mặc định là sinh viên
+    role = widget.userData['role'] ?? 'Unknown'; // Nếu không có vai trò thì mặc định không có quyền
 
-    if (role == 'giảng viên') {
+    if (role == 'Admin') {
       _screens = [
         HomeTab(role: role, userData: widget.userData,),
         LichGiangDay(userData: widget.userData),
@@ -69,7 +69,7 @@ class _TState extends State<T> {
   // Chuyển về tab Account
   void onGoAccountTab() {
     setState(() {
-      _currentIndex = (role == 'giảng viên') ? 2 : 3; // Điều chỉnh cho phù hợp với vai trò
+      _currentIndex = (role == 'Admin') ? 2 : 3; // Điều chỉnh cho phù hợp với vai trò
     });
   }
 

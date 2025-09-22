@@ -10,8 +10,11 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:bluenet/screens/student/home_screen.dart';
 import 'package:bluenet/services/BluetoothService.dart';
+import 'package:http/http.dart' as http;
 
+import '../config.dart';
 import '../services/GoogleAuthService.dart';
+import '../services/TokenService.dart';
 import 'ForgotPasswordScreen.dart';
 
 
@@ -40,9 +43,14 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _isLoading = false);
 
     if (result.isSuccess) {
+      // Thêm deviceId vào userData
+      String deviceId = await getAndroidId();
+      Map<String, dynamic> userData = result.userData!;
+
+      userData['deviceId'] = deviceId;
       await _saveUserData(result.userData!);
       _showMessage("Đăng nhập thành công!",isSuccess: true);
-
+      print('UserData: ${result.userData}');
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (context) => T(userData: result.userData!)),
@@ -64,40 +72,44 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _isLoading = true);
 
     try {
-      DataSnapshot snapshot = (await _dbRef.child(mssv).get());
-      if (snapshot.exists) {
-        Map<String, dynamic> data = Map<String, dynamic>.from(snapshot.value as Map);
+      final response = await http.post(
+        Uri.parse("${AppConfig.apiBaseUrl}/api/login"),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'username': mssv,
+          'password': password,
+        }),
+      );
 
-        if (data['password'] == password) {
-          await _saveUserData(data); // Lưu thông tin vào SharedPreferences
+      print('Body: ${response.body}');
 
-          // **Lấy tên Bluetooth của thiết bị**
-          String ID = await getAndroidId();
+      if (response.statusCode == 200) {
+        final json = jsonDecode(response.body);
+        final token = json['token']; // hoặc 'accessToken' tùy backend
+        final userData = json['user']; // nếu API trả kèm user info
 
-          // **Cập nhật Firebase Database với androidId**
-          await _dbRef.child(mssv).update({'androidId': ID});
+        // Lấy deviceId
+        String deviceId = await getAndroidId();
+        userData['deviceId'] = deviceId; // thêm vào userData
 
-          String role = data['doituong'] ?? 'student'; // Mặc định là student nếu không có role
+        //Lưu token
+        await TokenService.saveToken(token);
 
-          // Chuyển hướng theo quyền
-          if (role == 'admin') {
-            //Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => AdminScreen(userData: data)));
-          } else if (role == 'giảng viên') {
-            Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => T(userData: data)));
-            //Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => TeacherScreen(userData: data)));
-          } else {
-            Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => T(userData: data)));
-          }
-
-          _showMessage('Đăng nhập thành công', isSuccess: true);
-        } else {
-          _showMessage('Mật khẩu không đúng');
-        }
+        //Optional: lưu userData
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        await prefs.setString('userData', jsonEncode(userData));
+        await prefs.setBool('isLoggedIn', true);
+        //print('$userData');
+        // Điều hướng vào app
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => T(userData: userData)),
+        );
       } else {
-        _showMessage('MSSV không tồn tại');
+        _showMessage('Đăng nhập thất bại: ${response.statusCode}');
       }
     } catch (e) {
-      _showMessage('Lỗi khi đăng nhập: ${e.toString()}');
+      _showMessage('Lỗi đăng nhập: $e');
     } finally {
       setState(() => _isLoading = false);
     }

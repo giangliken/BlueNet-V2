@@ -177,7 +177,8 @@ class _AccountTabState extends State<AccountTab> {
               const SizedBox(height: 10),
               _buildInfoCard("", widget.userData['mssv'] ?? '', "Tài khoản truy cập cổng thông tin BlueNet"),
               _buildInfoCard("", widget.userData['email'] ?? '', "Email dùng để khôi phục mật khẩu và nhận thông báo"),
-              _buildInfoCard("", widget.userData['androidId'] ?? '', "Mã này dùng cho mục đích điểm danh và nhận dạng", isHighlighted: true),
+              // _buildInfoCard("", widget.userData['androidId'] ?? '', "Mã này dùng cho mục đích điểm danh và nhận dạng", isHighlighted: true),
+              _buildInfoCard("", widget.userData['deviceId'] ?? '', "Mã này dùng cho mục đích điểm danh và nhận dạng", isHighlighted: true),
 
               // Ô nhập Bluetooth ID
               const SizedBox(height: 4),
