@@ -98,7 +98,7 @@ class HomeTab extends StatelessWidget {
 
 // Hàm trả về danh sách widget theo quyền
   List<Widget> getQuickAccessItems(BuildContext context) {
-    if (role == 'giảng viên') {
+    if (role == 'Teacher') {
       return [
         buildQuickAccessItem(
           'Điểm danh',

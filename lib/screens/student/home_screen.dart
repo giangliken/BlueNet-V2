@@ -25,7 +25,7 @@ class _TState extends State<T> {
     super.initState();
     role = widget.userData['role'] ?? 'Unknown'; // Nếu không có vai trò thì mặc định không có quyền
 
-    if (role == 'Admin') {
+    if (role == 'Teacher') {
       _screens = [
         HomeTab(role: role, userData: widget.userData,),
         LichGiangDay(userData: widget.userData),
