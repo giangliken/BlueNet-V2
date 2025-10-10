@@ -8,9 +8,9 @@ class TokenService {
     await prefs.setString(_tokenKey, token);
   }
 
-  static Future<String?> getToken() async {
+  Future<String?> getAccessToken() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(_tokenKey);
+    return prefs.getString('accessToken');
   }
 
   static Future<void> clearToken() async {
