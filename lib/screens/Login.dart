@@ -42,12 +42,15 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _isLoading = false);
 
     if (result.isSuccess) {
+
       // Thêm deviceId vào userData
       String deviceId = await getAndroidId();
       Map<String, dynamic> userData = result.userData!;
 
       userData['deviceId'] = deviceId;
+      await saveTokensToStorage(userData);
       await _saveUserData(result.userData!);
+
       context.showMessage("Đăng nhập thành công!",isSuccess: true);
       print('UserData: ${result.userData}');
       // Điều hướng vào app
@@ -90,12 +93,17 @@ class _LoginScreenState extends State<LoginScreen> {
         final refreshToken = json['refresh_token'];
         final userData = json['user'];
 
+        userData['accessToken'] = token;
+        userData['refreshToken'] = refreshToken;
+
+
         // Lấy deviceId
         String deviceId = await getAndroidId();
         userData['deviceId'] = deviceId; // thêm vào userData
 
         //Lưu token
-        await TokenService.saveToken(token);
+        await saveTokensToStorage(userData);
+
 
         //Optional: lưu userData
         SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -111,7 +119,14 @@ class _LoginScreenState extends State<LoginScreen> {
               (route) => false,
         );
       } else {
-        context.showMessage('Đăng nhập thất bại: ${response.statusCode}');
+        String msg;
+        try {
+          final errJson = jsonDecode(response.body);
+          msg = errJson['message'] ?? 'Đăng nhập thất bại: ${response.statusCode}';
+        } catch (e) {
+          msg = 'Đăng nhập thất bại: ${response.statusCode}';
+        }
+        context.showMessage(msg);
       }
     } on TimeoutException catch (_) {
       if (!mounted) return;
@@ -139,6 +154,15 @@ class _LoginScreenState extends State<LoginScreen> {
     await prefs.setString('userData', jsonEncode(userData)); // Chuyển Map thành String
     await prefs.setBool('isLoggedIn', true);
   }
+
+  Future<void> saveTokensToStorage(Map<String, dynamic> userData) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('accessToken', userData['accessToken'] ?? '');
+    await prefs.setString('refreshToken', userData['refreshToken'] ?? '');
+    await prefs.setString('userData', jsonEncode(userData));
+    await prefs.setBool('isLoggedIn', true);
+  }
+
 
   Future<void> _loadUserData() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
