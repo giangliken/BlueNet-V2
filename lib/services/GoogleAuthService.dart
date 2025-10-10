@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config.dart';
 
@@ -21,64 +22,7 @@ class GoogleAuthService {
   // Stream theo dõi trạng thái đăng nhập
   Stream<User?> get authStateChanges => _auth.authStateChanges();
 
-  // Đăng nhập bằng Google và kiểm tra email
-  Future<AuthResult> signInWithGoogle() async {
-    try {
-      // Bắt đầu quá trình đăng nhập tương tác
-      final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
-
-      // Không tiếp tục nếu người dùng hủy đăng nhập
-      if (googleUser == null) {
-        return AuthResult(
-          status: AuthStatus.cancelled,
-          message: "Đăng nhập bị hủy bởi người dùng",
-        );
-      }
-
-      // Lấy thông tin xác thực
-      final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
-      final String email = googleUser.email;
-
-      // Kiểm tra email trong Firebase Realtime Database
-      DatabaseEvent event = await _dbRef.orderByChild("email").equalTo(email).once();
-      DataSnapshot snapshot = event.snapshot;
-
-      if (!snapshot.exists) {
-        // Đăng xuất khỏi Google vì email không hợp lệ
-        await _googleSignIn.signOut();
-        return AuthResult(
-          status: AuthStatus.unauthorized,
-          message: "Email này không được phép đăng nhập vào hệ thống",
-        );
-      }
-
-      // Lấy dữ liệu user
-      Map<dynamic, dynamic> userData = snapshot.value as Map<dynamic, dynamic>;
-      Map<String, dynamic> userInfo = userData.values.first.cast<String, dynamic>();
-
-      // Tiếp tục đăng nhập Firebase
-      final credential = GoogleAuthProvider.credential(
-        accessToken: googleAuth.accessToken,
-        idToken: googleAuth.idToken,
-      );
-
-      // Đăng nhập vào Firebase Auth
-      final userCredential = await _auth.signInWithCredential(credential);
-
-      return AuthResult(
-        status: AuthStatus.success,
-        userCredential: userCredential,
-        userData: userInfo,
-      );
-    } catch (e) {
-      return AuthResult(
-        status: AuthStatus.error,
-        message: "Lỗi đăng nhập: ${e.toString()}",
-      );
-    }
-  }
-
-  // Đăng nhập bằng Google, gửi idToken lên API SQL server
+  // Đăng nhập bằng Google
   Future<AuthResult> signInWithGoogleAndApi() async {
     try {
       // Bước 1: Đăng nhập Google
@@ -115,10 +59,13 @@ class GoogleAuthService {
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         if (data["result"] == true) {
+          final user = Map<String, dynamic>.from(data["user"] ?? {});
+          user["accessToken"] = data["token"];
+          user["refreshToken"] = data["refresh_token"];
           // Xử lý info user nếu cần
           return AuthResult(
             status: AuthStatus.success,
-            userData: data["user"],    // Có thể map về model User của bạn
+            userData: user,   // ĐÃ merge accessToken, refreshToken
             message: data["message"],
           );
         } else {
@@ -127,7 +74,8 @@ class GoogleAuthService {
             message: data["message"] ?? "Đăng nhập thất bại",
           );
         }
-      } else {
+      }
+      else {
         // Backend trả lỗi code
         final data = jsonDecode(response.body);
         return AuthResult(
@@ -151,6 +99,12 @@ class GoogleAuthService {
         message: "Đã có lỗi xảy ra: $e",
       );
     }
+  }
+
+  Future<void> saveTokens(String accessToken, String refreshToken) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('accessToken', accessToken);
+    await prefs.setString('refreshToken', refreshToken);
   }
 
   // Đăng xuất
