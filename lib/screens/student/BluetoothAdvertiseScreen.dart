@@ -3,7 +3,6 @@ import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../models/LopHocSinhVienModel.dart';
 import 'cac_buoi_ddd.dart';
 
 class BluetoothAdvertiseScreen extends StatefulWidget {
@@ -46,68 +45,68 @@ class _BluetoothAdvertiseScreenState extends State<BluetoothAdvertiseScreen> {
     }
   }
 
-  Future<List<LopHocSinhVien>> fetchDanhSachLopHoc(String mssv) async {
-    final DatabaseReference lopHocRef = FirebaseDatabase.instance.ref("lop_hoc");
-    final DatabaseReference subjectRef = FirebaseDatabase.instance.ref("subjects");
-
-    final snapshot = await lopHocRef.get();
-    final data = (snapshot.value as Map<Object?, Object?>?)?.cast<String, dynamic>();
-
-    List<LopHocSinhVien> danhSachLop = [];
-
-    if (data != null) {
-      for (var entry in data.entries) {
-        final lopHocKey = entry.key; // "SPACE040701"
-        print("Mã lớp học (Firebase Key): $lopHocKey");
-        final value = Map<String, dynamic>.from(entry.value);
-        final studentMap = value["danh_sach_sinh_vien"];
-        final studentList = studentMap is Map ? studentMap.keys.map((e) => e.toString()).toList() : [];
-        final namHoc = value["nam_hoc"]?.toString() ?? "";
-
-        if (namHoc != "2025") continue;
-        if (!studentList.contains(mssv)) continue;
-
-        final classID = value["classid"]?.toString() ?? "";
-        final subjectID = value["subjectid"]?.toString() ?? "";
-        final hocKy = value["hoc_ky"]?.toString() ?? "";
-
-        String subjectName = subjectID;
-        int? credits;
-
-        final subjectSnapshot = await subjectRef.child(subjectID).get();
-        if (subjectSnapshot.exists && subjectSnapshot.value != null) {
-          final subjectData = Map<String, dynamic>.from(subjectSnapshot.value as Map);
-          subjectName = subjectData["subjectname"]?.toString() ?? subjectID;
-          credits = subjectData["credits"] is int
-              ? subjectData["credits"]
-              : int.tryParse(subjectData["credits"]?.toString() ?? '');
-        }
-        print("Năm học: $namHoc");
-        print("Mã lớp: $classID");
-        print("Tên môn: $subjectName");
-        print("Học kỳ $hocKy");
-
-        LopHocSinhVien lop = LopHocSinhVien(
-          subjectID: subjectID,
-          subjectName: subjectName,
-          room: "", // Không cần room ở đây
-          thu: 0,
-          startTime: "",
-          endTime: "",
-          classID: classID,
-          date: "",
-          credits: credits,
-          teacherName: "",
-          semester: hocKy,
-          lopHocKey: lopHocKey,
-        );
-
-        danhSachLop.add(lop);
-      }
-    }
-
-    return danhSachLop;
-  }
+  // Future<List<LopHocSinhVien>> fetchDanhSachLopHoc(String mssv) async {
+  //   final DatabaseReference lopHocRef = FirebaseDatabase.instance.ref("lop_hoc");
+  //   final DatabaseReference subjectRef = FirebaseDatabase.instance.ref("subjects");
+  //
+  //   final snapshot = await lopHocRef.get();
+  //   final data = (snapshot.value as Map<Object?, Object?>?)?.cast<String, dynamic>();
+  //
+  //   List<LopHocSinhVien> danhSachLop = [];
+  //
+  //   if (data != null) {
+  //     for (var entry in data.entries) {
+  //       final lopHocKey = entry.key; // "SPACE040701"
+  //       print("Mã lớp học (Firebase Key): $lopHocKey");
+  //       final value = Map<String, dynamic>.from(entry.value);
+  //       final studentMap = value["danh_sach_sinh_vien"];
+  //       final studentList = studentMap is Map ? studentMap.keys.map((e) => e.toString()).toList() : [];
+  //       final namHoc = value["nam_hoc"]?.toString() ?? "";
+  //
+  //       if (namHoc != "2025") continue;
+  //       if (!studentList.contains(mssv)) continue;
+  //
+  //       final classID = value["classid"]?.toString() ?? "";
+  //       final subjectID = value["subjectid"]?.toString() ?? "";
+  //       final hocKy = value["hoc_ky"]?.toString() ?? "";
+  //
+  //       String subjectName = subjectID;
+  //       int? credits;
+  //
+  //       final subjectSnapshot = await subjectRef.child(subjectID).get();
+  //       if (subjectSnapshot.exists && subjectSnapshot.value != null) {
+  //         final subjectData = Map<String, dynamic>.from(subjectSnapshot.value as Map);
+  //         subjectName = subjectData["subjectname"]?.toString() ?? subjectID;
+  //         credits = subjectData["credits"] is int
+  //             ? subjectData["credits"]
+  //             : int.tryParse(subjectData["credits"]?.toString() ?? '');
+  //       }
+  //       print("Năm học: $namHoc");
+  //       print("Mã lớp: $classID");
+  //       print("Tên môn: $subjectName");
+  //       print("Học kỳ $hocKy");
+  //
+  //       LopHocSinhVien lop = LopHocSinhVien(
+  //         subjectID: subjectID,
+  //         subjectName: subjectName,
+  //         room: "", // Không cần room ở đây
+  //         thu: 0,
+  //         startTime: "",
+  //         endTime: "",
+  //         classID: classID,
+  //         date: "",
+  //         credits: credits,
+  //         teacherName: "",
+  //         semester: hocKy,
+  //         lopHocKey: lopHocKey,
+  //       );
+  //
+  //       danhSachLop.add(lop);
+  //     }
+  //   }
+  //
+  //   return danhSachLop;
+  // }
 
   Future<void> fetchLopHocId(String sessionKey, String mssv) async {
     final DatabaseReference sessionRef = FirebaseDatabase.instance.ref("attendancesessions/$sessionKey/lop_hoc_id");
@@ -286,4 +285,7 @@ class _BluetoothAdvertiseScreenState extends State<BluetoothAdvertiseScreen> {
       ),
     );
   }
+}
+
+class LopHocSinhVien {
 }
