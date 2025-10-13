@@ -1,7 +1,7 @@
 import 'package:bluenet/screens/student/LichThiTab.dart';
 import 'package:bluenet/screens/student/cac_buoi_ddd.dart';
 import 'package:bluenet/screens/student/danh_sach_lop_ddd.dart';
-import 'package:bluenet/screens/student/tkb_tab.dart';
+import 'package:bluenet/screens/student/ThoiKhoaBieuTab.dart';
 import 'package:bluenet/screens/teacher/HienThiLopDiemDanh.dart';
 import 'package:bluenet/screens/teacher/LichGiangDay.dart';
 import 'package:bluenet/screens/teacher/ThongBao.dart';
@@ -10,7 +10,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 
 import '../teacher/BluetoothScanScreen.dart';
+import 'AttendanceCodeScreen.dart';
 import 'BluetoothAdvertiseScreen.dart';
+import 'CustomQRScannerScreen.dart';
+import 'XemDiemScreen.dart';
 
 class HomeTab extends StatelessWidget {
   final String role;
@@ -112,18 +115,18 @@ class HomeTab extends StatelessWidget {
 
           },
         ),
-        buildQuickAccessItem(
-          'Lịch giảng dạy',
-          'assets/icons/study-student-svgrepo-com.svg',
-              () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => LichGiangDay(userData: userData)), // Chuyển đến trang Điểm danh
-            );
-
-          },
-
-        ),
+        // buildQuickAccessItem(
+        //   'Lịch giảng dạy',
+        //   'assets/icons/study-student-svgrepo-com.svg',
+        //       () {
+        //     Navigator.push(
+        //       context,
+        //       MaterialPageRoute(builder: (context) => LichGiangDay(userData: userData)), // Chuyển đến trang Điểm danh
+        //     );
+        //
+        //   },
+        //
+        // ),
         buildQuickAccessItem(
           'Scan quảng bá',
           'assets/icons/checklist-minimalistic-svgrepo-com.svg',
@@ -170,12 +173,27 @@ class HomeTab extends StatelessWidget {
           },
         ),
         buildQuickAccessItem(
-          'Học phần',
+          'Lớp học phần',
           'assets/icons/study-student-svgrepo-com.svg',
+              () {
+            // Navigator.push(
+            //   context,
+            //   MaterialPageRoute(builder: (context) => DanhSachLopHocScreen(userData: userData,)), // Chuyển đến trang Lịch thi
+            // );
+          },
+        ),
+        buildQuickAccessItem(
+          'Xem điểm',
+          'assets/icons/evaluation-exam-svgrepo-com.svg',
               () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => DanhSachLopHocScreen(userData: userData,)), // Chuyển đến trang Lịch thi
+              MaterialPageRoute(
+                builder: (context) => XemDiemScreen(
+                  mssv: userData['mssv'],
+                  token: userData['accessToken'],
+                ),
+              ),
             );
           },
         ),
@@ -183,13 +201,54 @@ class HomeTab extends StatelessWidget {
           'Điểm danh',
           'assets/icons/checklist-minimalistic-svgrepo-com.svg',
               () {
-            Navigator.push(
-              context,
-              //MaterialPageRoute(builder: (context) => DanhSachLopHocScreen(userData: userData,)), // Chuyển đến trang Lịch thi
-              MaterialPageRoute(builder: (context) => BluetoothAdvertiseScreen(userData: userData,)), // Chuyển đến trang Lịch thi
+            showModalBottomSheet(
+              context: context,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+              ),
+              builder: (ctx) => Container(
+                color: Colors.white,
+                child: Padding(
+                  padding: const EdgeInsets.all(24.0),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text('Chọn phương thức điểm danh', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+                      const SizedBox(height: 16),
+                      ListTile(
+                        leading: Icon(Icons.bluetooth, color: Colors.blue),
+                        title: Text('Điểm danh bằng Bluetooth'),
+                        onTap: () {
+                          Navigator.pop(ctx); // Đóng bottomsheet
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => BluetoothAdvertiseScreen(userData: userData),
+                            ),
+                          );
+                        },
+                      ),
+                      ListTile(
+                        leading: Icon(Icons.qr_code, color: Colors.green),
+                        title: Text('Điểm danh bằng QR'),
+                        onTap: () {
+                          Navigator.pop(ctx);
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => AttendanceCodeScreen(userData: userData,),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             );
           },
         ),
+
       ];
     }
   }

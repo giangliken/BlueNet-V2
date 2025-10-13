@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'home_tab.dart';
-import 'tkb_tab.dart';
+import 'ThoiKhoaBieuTab.dart';
 import 'package:bluenet/screens/student/account_tab.dart';
 import 'package:bluenet/screens/student/thong_bao_tab.dart';
 import 'package:bluenet/screens/teacher/LichGiangDay.dart';
@@ -28,7 +28,7 @@ class _TState extends State<T> {
     if (role == 'Teacher') {
       _screens = [
         HomeTab(role: role, userData: widget.userData,),
-        LichGiangDay(userData: widget.userData),
+        //LichGiangDay(userData: widget.userData),
         AccountTab(
           userData: widget.userData,
           onGoAccountTab: onGoAccountTab, // Đảm bảo callback chính xác

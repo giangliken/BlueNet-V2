@@ -4,7 +4,6 @@ import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../config.dart';
-import '../../models/LopHocSinhVienModel.dart';
 import '../../models/ThoiKhoaBieuViewModel.dart';
 import '../../services/network.dart';
 
@@ -57,19 +56,41 @@ class _TKBTabState extends State<TKBTab> {
 
 
   Future<List<ThoiKhoaBieuViewModel>> fetchTKB(String mssv) async {
-    final response = await dio.get(
-      '${AppConfig.apiBaseUrl}/api/thoikhoabieusinhvien/$mssv',
-      options: Options(
-        headers: {'Content-Type': 'application/json'}, // AccessToken sẽ tự động add qua Interceptor
-      ),
-    );
-    if (response.statusCode == 200) {
-      final tkbResponse = ThoiKhoaBieuResponse.fromJson(response.data);
-      return tkbResponse.data;
-    } else {
-      throw Exception('Failed to load TKB: ${response.statusCode}\n${response.data}');
+    try {
+      final response = await dio.get(
+        '${AppConfig.apiBaseUrl}/api/thoikhoabieusinhvien/$mssv',
+        options: Options(
+          headers: {'Content-Type': 'application/json'},
+          // Timeout tổng cộng 10s (10000 ms)
+          sendTimeout: Duration(seconds: 10),
+          receiveTimeout: Duration(seconds: 10),
+          // connectTimeout cũ bị deprecated, nên dùng Duration như này nha
+        ),
+      );
+
+      if (response.statusCode == 200) {
+        final tkbResponse = ThoiKhoaBieuResponse.fromJson(response.data);
+        return tkbResponse.data;
+      } else {
+        throw Exception('Failed to load TKB: ${response.statusCode}\n${response.data}');
+      }
+    } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.receiveTimeout) {
+        throw Exception('Hết thời gian chờ, máy chủ không phản hồi (timeout 10s)');
+      } else if (e.type == DioExceptionType.badResponse) {
+        throw Exception('Máy chủ trả về lỗi: ${e.response?.statusCode}');
+      } else if (e.type == DioExceptionType.unknown) {
+        throw Exception('Mất kết nối mạng hoặc không xác định (network error)');
+      } else {
+        throw Exception('Lỗi không xác định: ${e.message}');
+      }
+    } catch (e) {
+      throw Exception('Đã xảy ra lỗi: $e');
     }
   }
+
 
 
   String _fmtDate(DateTime date) {
@@ -149,7 +170,13 @@ class _TKBTabState extends State<TKBTab> {
               return const Center(child: CircularProgressIndicator());
             }
             if (snapshot.hasError) {
-              return const Center(child: Text("Đã xảy ra lỗi khi tải dữ liệu."));
+              return Center(
+                child: Text(
+                  snapshot.error.toString(),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.red),
+                ),
+              );
             }
             if (!snapshot.hasData || snapshot.data!.isEmpty) {
               return const Center(child: Text("Không có thời khoá biểu."));

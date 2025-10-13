@@ -2,6 +2,7 @@ import 'dart:async' show TimeoutException;
 import 'dart:convert';
 import 'dart:io';
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter_svg/svg.dart';
@@ -35,6 +36,24 @@ class _LoginScreenState extends State<LoginScreen> {
     _loadUserData();
   }
 
+  Future<void> updateFcmTokenToServer(Map<String, dynamic> userData) async {
+    final fcmToken = await FirebaseMessaging.instance.getToken();
+    print('FCM ${fcmToken}');
+    if (fcmToken != null && userData['accessToken'] != null) {
+      final response = await http.post(
+        Uri.parse('${AppConfig.apiBaseUrl}/api/update-fcm-token'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ${userData['accessToken']}',
+        },
+        body: jsonEncode({'fcmToken': fcmToken}),
+      );
+      print('Update FCM token status: ${response.statusCode}');
+      print('Response body: ${response.body}');
+    }
+  }
+
+
   //Đăng nhập với tài khoản Google
   Future<void> _loginWithGoogle() async {
     setState(() => _isLoading = true);
@@ -50,6 +69,7 @@ class _LoginScreenState extends State<LoginScreen> {
       userData['deviceId'] = deviceId;
       await saveTokensToStorage(userData);
       await _saveUserData(result.userData!);
+      await updateFcmTokenToServer(userData);
 
       context.showMessage("Đăng nhập thành công!",isSuccess: true);
       print('UserData: ${result.userData}');
@@ -62,6 +82,8 @@ class _LoginScreenState extends State<LoginScreen> {
       context.showMessage(result.message ?? "Đăng nhập thất bại");
     }
   }
+
+
 
   //Đăng nhập bằng username password
   Future<void> _login() async {
@@ -110,6 +132,8 @@ class _LoginScreenState extends State<LoginScreen> {
         await prefs.setString('refresh_token', refreshToken);
         await prefs.setString('userData', jsonEncode(userData));
         await prefs.setBool('isLoggedIn', true);
+        await updateFcmTokenToServer(userData);
+
         //print('$userData');
         context.showMessage("Đăng nhập thành công!",isSuccess: true);
 
