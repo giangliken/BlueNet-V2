@@ -1,24 +1,51 @@
 import 'dart:convert';
 import 'dart:io';
-
-import 'package:bluenet/screens/ForgotPasswordScreen.dart';
 import 'package:bluenet/screens/Login.dart';
-import 'package:bluenet/screens/student/ThoiKhoaBieuTab.dart';
-import 'package:bluenet/screens/teacher/diemdanh.dart';
-import 'package:bluenet/services/BluetoothService.dart';
+import 'package:bluenet/screens/student/thong_bao_tab.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
-import 'package:firebase_database/firebase_database.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:firebase_auth/firebase_auth.dart'; // Import FirebaseAuth
-import 'add_du_lieu_test/addLichGiangDay.dart';
 import 'screens/student/home_screen.dart';
-import 'screens/ResetPasswordScreen.dart'; // Import màn hình đặt lại mật khẩu
+import 'screens/ResetPasswordScreen.dart';
+
+final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
+
+Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  await Firebase.initializeApp();
+  // Show local notification khi đang ở background
+  _showNotification(message.notification?.title ?? '', message.notification?.body ?? '');
+}
+
+void _showNotification(String title, String body) async {
+  const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
+    'your_channel_id',
+    'Thông báo',
+    importance: Importance.max,
+    priority: Priority.high,
+  );
+  const NotificationDetails notificationDetails = NotificationDetails(android: androidDetails);
+  await flutterLocalNotificationsPlugin.show(
+    0,
+    title,
+    body,
+    notificationDetails,
+  );
+}
 
 void main() async {
   HttpOverrides.global = MyHttpOverrides();
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
+  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+  const AndroidInitializationSettings initializationSettingsAndroid =
+  AndroidInitializationSettings('@mipmap/ic_launcher');
+
+  const InitializationSettings initializationSettings =
+  InitializationSettings(android: initializationSettingsAndroid);
+
+  await flutterLocalNotificationsPlugin.initialize(initializationSettings);
   bool isLoggedIn = await _loadUserStatus();
   Map<String, dynamic> userData = {};
   if (isLoggedIn) {
@@ -53,6 +80,17 @@ Future<Map<String, dynamic>> _loadUserData() async {
   }
 }
 
+void listenFCM() {
+  FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+    if (message.notification != null) {
+      _showNotification(
+        message.notification!.title ?? '',
+        message.notification!.body ?? '',
+      );
+    }
+  });
+}
+
 
 class MyApp extends StatefulWidget {
   final bool isLoggedIn;
@@ -69,6 +107,15 @@ class _MyAppState extends State<MyApp> {
   @override
   void initState() {
     super.initState();
+    listenFCM();
+    FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+      // Điều hướng sang màn hình thông báo
+      MyApp.navigatorKey.currentState?.push(
+        MaterialPageRoute(
+          builder: (context) => ThongBaoScreen(userData: widget.userData),
+        ),
+      );
+    });
   }
 
   @override

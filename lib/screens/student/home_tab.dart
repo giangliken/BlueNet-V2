@@ -1,4 +1,5 @@
 import 'package:bluenet/screens/student/LichThiTab.dart';
+import 'package:bluenet/screens/student/LopHocPhan.dart';
 import 'package:bluenet/screens/student/cac_buoi_ddd.dart';
 import 'package:bluenet/screens/student/danh_sach_lop_ddd.dart';
 import 'package:bluenet/screens/student/ThoiKhoaBieuTab.dart';
@@ -176,10 +177,10 @@ class HomeTab extends StatelessWidget {
           'Lớp học phần',
           'assets/icons/study-student-svgrepo-com.svg',
               () {
-            // Navigator.push(
-            //   context,
-            //   MaterialPageRoute(builder: (context) => DanhSachLopHocScreen(userData: userData,)), // Chuyển đến trang Lịch thi
-            // );
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => LopHocPhanScreen(userData: userData,)), // Chuyển đến trang Lịch thi
+            );
           },
         ),
         buildQuickAccessItem(

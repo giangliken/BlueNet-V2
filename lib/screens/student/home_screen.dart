@@ -44,7 +44,7 @@ class _TState extends State<T> {
       _screens = [
         HomeTab(role: role,userData: widget.userData,),
         TKBTab(userData: widget.userData,),
-        ThongBaoScreen(),
+        ThongBaoScreen(userData: widget.userData,),
         AccountTab(
           userData: widget.userData,
           onGoAccountTab: onGoAccountTab, // Đảm bảo callback chính xác

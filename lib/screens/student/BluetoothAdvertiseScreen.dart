@@ -120,16 +120,16 @@ class _BluetoothAdvertiseScreenState extends State<BluetoothAdvertiseScreen> {
       // Lấy subjectName từ lopHocId
       final subjectName = await getSubjectNameFromLopHoc(lopHocId);
 
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (_) => LichSuDiemDanhScreen(
-            mssv: mssv,
-            subjectName: subjectName,
-            lopHocKey: lopHocId,
-          ),
-        ),
-      );
+      // Navigator.pushReplacement(
+      //   context,
+      //   MaterialPageRoute(
+      //     builder: (_) => LichSuDiemDanhScreen(
+      //       mssv: mssv,
+      //       subjectName: subjectName,
+      //       lopHocKey: lopHocId,
+      //     ),
+      //   ),
+      // );
 
     } else {
       print("Không tìm thấy node lop_hoc_id");
