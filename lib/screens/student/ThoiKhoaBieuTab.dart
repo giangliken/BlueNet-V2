@@ -26,12 +26,17 @@ class _TKBTabState extends State<TKBTab> {
     _currentMonday = _getMonday(DateTime.now());
   }
 
+
+
   DateTime _getMonday(DateTime date) {
-    return date.subtract(Duration(days: date.weekday - 1));
+    final monday = date.subtract(Duration(days: date.weekday - 1));
+    return DateTime(monday.year, monday.month, monday.day); // reset về 00:00:00
   }
 
+
   DateTime _getSunday(DateTime monday) {
-    return monday.add(const Duration(days: 6));
+    final sunday = monday.add(const Duration(days: 6));
+    return DateTime(sunday.year, sunday.month, sunday.day); // reset về 00:00:00
   }
 
   void _prevWeek() {
@@ -105,6 +110,7 @@ class _TKBTabState extends State<TKBTab> {
     return map;
   }
 
+
   // Convert giờ sang tiết (theo chuẩn bạn gửi)
   int toTiet(String gio) {
     if (gio.isEmpty) return 0;
@@ -129,18 +135,16 @@ class _TKBTabState extends State<TKBTab> {
     return 15;
   }
 
-  // Không setState trong build! Chỉ update giá trị local khi data lần đầu về.
   void _initMinMaxMondayIfNeeded(List<ThoiKhoaBieuViewModel> tkbList) {
     if (_minMonday == null || _maxMonday == null) {
-      final minDate = tkbList.map((e) => e.ngayBatDau).reduce((a, b) => a.isBefore(b) ? a : b);
-      final maxDate = tkbList.map((e) => e.ngayKetThuc).reduce((a, b) => a.isAfter(b) ? a : b);
+      final allNgayHoc = tkbList.map((e) => e.ngayHoc).toList();
+      final minDate = allNgayHoc.reduce((a, b) => a.isBefore(b) ? a : b);
+      final maxDate = allNgayHoc.reduce((a, b) => a.isAfter(b) ? a : b);
       _minMonday = _getMonday(minDate);
       _maxMonday = _getMonday(maxDate);
-      // Clamp currentMonday nếu out of bound
-      if (_currentMonday.isBefore(_minMonday!)) _currentMonday = _minMonday!;
-      if (_currentMonday.isAfter(_maxMonday!)) _currentMonday = _maxMonday!;
     }
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -189,8 +193,19 @@ class _TKBTabState extends State<TKBTab> {
             final currentMonday = _currentMonday;
             final currentSunday = _getSunday(currentMonday);
             final filteredData = snapshot.data!.where((lop) {
-              return !(lop.ngayKetThuc.isBefore(currentMonday) || lop.ngayBatDau.isAfter(currentSunday));
+              return !lop.ngayHoc.isBefore(currentMonday) && !lop.ngayHoc.isAfter(currentSunday);
             }).toList();
+
+            print("Tuần đang xem: $currentMonday - $currentSunday");
+            print("Danh sách hiển thị tuần này:");
+            for (var lop in filteredData) {
+              print("  ${lop.tenMonHoc}, ngày: ${lop.ngayHoc}");
+            }
+
+            // print("Tuần đang xem: $currentMonday - $currentSunday");
+            // for (var lop in snapshot.data!) {
+            //   print("Buổi học: ${lop.tenMonHoc}, ngày: ${lop.ngayHoc}");
+            // }
 
             if (filteredData.isEmpty) {
               return Column(
@@ -221,7 +236,7 @@ class _TKBTabState extends State<TKBTab> {
                     itemBuilder: (context, index) {
                       final thu = grouped.keys.elementAt(index);
                       final listByThu = grouped[thu]!;
-                      final dateOfThisWeek = currentMonday.add(Duration(days: thu - 2));
+                      final dateOfThisWeek = listByThu.first.ngayHoc;
                       final dateStr = _fmtDate(dateOfThisWeek);
 
                       return Column(
@@ -233,7 +248,7 @@ class _TKBTabState extends State<TKBTab> {
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
                             child: Text(
-                              "Thứ $thu, $dateStr",
+                              "${listByThu.first.thuStr}, $dateStr",
                               style: const TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 16,
@@ -268,7 +283,7 @@ class _TKBTabState extends State<TKBTab> {
                                             SizedBox(height: 8,),
                                             rowInfo(
                                               Icons.calendar_today,
-                                              "Thứ ${lop.thu}, ${_fmtDate(_currentMonday.add(Duration(days: lop.thu - 2)))}",
+                                              "${lop.thuStr}, ${_fmtDate(lop.ngayHoc)}",
                                             ),
                                             SizedBox(height: 8,),
                                             rowInfo(Icons.schedule, "Tiết: ${toTiet(lop.gioBatDau)} - ${toTiet(lop.gioKetThuc)}"),

@@ -104,9 +104,26 @@ class _XemDiemScreenState extends State<XemDiemScreen> with SingleTickerProvider
                   }
                   if (snapshot.hasError) {
                     return Center(
-                      child: Text(
-                        "Lỗi: ${snapshot.error}",
-                        style: const TextStyle(color: Colors.red),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Image.asset(
+                            'assets/images/no-data.png',
+                            width: 120,
+                          ),
+                          const SizedBox(height: 16),
+                          const Text(
+                            'Không thể tải dữ liệu điểm',
+                            style: TextStyle(fontSize: 16, color: Colors.black),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '${snapshot.error}',
+                            style: const TextStyle(fontSize: 12, color: Colors.redAccent),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
                       ),
                     );
                   }
