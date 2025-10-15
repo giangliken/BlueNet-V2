@@ -1,3 +1,4 @@
+import 'package:bluenet/screens/student/ChatNhom.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -9,12 +10,14 @@ class BuoiDiemDanhScreen extends StatefulWidget {
   final Map<String, dynamic> userData;
   final int lopHocPhanId;
   final String tenMonHoc;
+  final String maLopHocPhan;
 
   const BuoiDiemDanhScreen({
     Key? key,
     required this.userData,
     required this.lopHocPhanId,
     required this.tenMonHoc,
+    required this.maLopHocPhan,
   }) : super(key: key);
 
   @override
@@ -149,6 +152,36 @@ class _BuoiDiemDanhScreenState extends State<BuoiDiemDanhScreen> with SingleTick
           style: const TextStyle(fontSize: 22, color: Colors.black, fontWeight: FontWeight.bold),
         ),
         elevation: 0,
+        actions: [
+          IconButton(
+            tooltip: 'Nhóm chat lớp học phần',
+            icon: const Icon(Icons.chat_bubble_outline, color: Colors.blue),
+            onPressed: () {
+              final token = (widget.userData['accessToken']
+                  ?? widget.userData['token']
+                  ?? widget.userData['access_token']
+                  ?? '') as String;
+
+              if (widget.maLopHocPhan.isEmpty) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Thiếu mã lớp (maLopHocPhan)')),
+                );
+                return;
+              }
+
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => ClassChatPage(
+                    maLopHocPhan: widget.maLopHocPhan,
+                    accessToken: token,
+                    tenMonHoc: widget.tenMonHoc,
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
         bottom: TabBar(
           controller: _tabController,
           tabs: const [

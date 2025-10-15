@@ -14,6 +14,7 @@ import '../teacher/BluetoothScanScreen.dart';
 import 'AttendanceCodeScreen.dart';
 import 'BluetoothAdvertiseScreen.dart';
 import 'CustomQRScannerScreen.dart';
+import 'DanhSachNhomChat.dart';
 import 'XemDiemScreen.dart';
 
 class HomeTab extends StatelessWidget {
@@ -245,6 +246,19 @@ class HomeTab extends StatelessWidget {
                     ],
                   ),
                 ),
+              ),
+            );
+          },
+        ),
+
+        buildQuickAccessItem(
+          "Nhóm Chat",
+          'assets/icons/group-chat-icon.svg',
+              () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => GroupChatListScreen(userData: userData),
               ),
             );
           },
