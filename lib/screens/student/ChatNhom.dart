@@ -23,7 +23,7 @@ class _ClassChatPageState extends State<ClassChatPage> {
   final TextEditingController _controller = TextEditingController();
   final ScrollController _scroll = ScrollController();
 
-  bool _atBottom = true; // với reverse:true, đáy chat = offset ~ 0
+  bool _atBottom = true;
 
   late final String _userId;
   late final String _username;
@@ -127,7 +127,8 @@ class _ClassChatPageState extends State<ClassChatPage> {
         : 'Nhóm chat - ${widget.maLopHocPhan}';
 
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(title: Text(title), backgroundColor: Colors.white,),
+      backgroundColor: Colors.white,
       body: Stack(
         children: [
           Column(
@@ -159,7 +160,7 @@ class _ClassChatPageState extends State<ClassChatPage> {
 
                     return ListView.builder(
                       controller: _scroll,
-                      reverse: true, // chìa khóa!
+                      reverse: true,
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                       itemCount: items.length,
                       itemBuilder: (_, i) {

@@ -134,7 +134,7 @@ class _LoginScreenState extends State<LoginScreen> {
         await prefs.setBool('isLoggedIn', true);
         await updateFcmTokenToServer(userData);
 
-        //print('$userData');
+        //print('Dữ liệu người dùng: ${userData}');
         context.showMessage("Đăng nhập thành công!",isSuccess: true);
 
         // Điều hướng vào app
@@ -170,12 +170,12 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<String> getAndroidId() async {
     DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
     AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
-    return androidInfo.id; // Đây là Android ID
+    return androidInfo.id;
   }
 
   Future<void> _saveUserData(Map<String, dynamic> userData) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    await prefs.setString('userData', jsonEncode(userData)); // Chuyển Map thành String
+    await prefs.setString('userData', jsonEncode(userData));
     await prefs.setBool('isLoggedIn', true);
   }
 

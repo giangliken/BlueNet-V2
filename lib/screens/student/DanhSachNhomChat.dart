@@ -61,7 +61,6 @@ class _GroupChatListScreenState extends State<GroupChatListScreen> {
       ),
       body: Column(
         children: [
-          // ô tìm kiếm nhanh
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
             child: TextField(
