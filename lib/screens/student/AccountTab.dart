@@ -1,11 +1,6 @@
-import 'package:bluenet/screens/Login.dart';
 import 'package:bluenet/screens/student/setting_tab.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
 import '../../config.dart';
 
 class AccountTab extends StatefulWidget {

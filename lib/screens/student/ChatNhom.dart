@@ -171,6 +171,11 @@ class _ClassChatPageState extends State<ClassChatPage> {
                         final hh = dt.hour.toString().padLeft(2, '0');
                         final mm = dt.minute.toString().padLeft(2, '0');
 
+                        // === chỉ đổi màu ===
+                        final bubbleColor = mine ? const Color(0xFF2F80FF) : Colors.grey.shade200;
+                        final textColor   = mine ? Colors.white : Colors.black87;
+                        final metaColor   = mine ? Colors.white.withOpacity(0.85) : Colors.black54;
+
                         return Align(
                           alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
                           child: Container(
@@ -178,7 +183,7 @@ class _ClassChatPageState extends State<ClassChatPage> {
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                             constraints: const BoxConstraints(maxWidth: 300),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF2F80FF),
+                              color: bubbleColor, // đổi màu nền bubble
                               borderRadius: BorderRadius.circular(12),
                               boxShadow: const [BoxShadow(blurRadius: 4, color: Colors.black12)],
                             ),
@@ -191,7 +196,7 @@ class _ClassChatPageState extends State<ClassChatPage> {
                                     children: [
                                       Text(
                                         (m['senderName'] ?? 'Người dùng').toString(),
-                                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+                                        style: TextStyle(color: textColor, fontWeight: FontWeight.w700), // đổi màu chữ
                                       ),
                                     ],
                                   ),
@@ -199,12 +204,12 @@ class _ClassChatPageState extends State<ClassChatPage> {
                                 ],
                                 Text(
                                   (m['content'] ?? '').toString(),
-                                  style: const TextStyle(color: Colors.white),
+                                  style: TextStyle(color: textColor), // đổi màu chữ
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
                                   '$hh:$mm',
-                                  style: TextStyle(color: Colors.white.withOpacity(0.85), fontSize: 12),
+                                  style: TextStyle(color: metaColor, fontSize: 12), // đổi màu meta
                                 ),
                               ],
                             ),

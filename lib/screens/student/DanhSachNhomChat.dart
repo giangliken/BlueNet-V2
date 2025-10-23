@@ -102,10 +102,15 @@ class _GroupChatListScreenState extends State<GroupChatListScreen> {
                   itemBuilder: (_, i) {
                     final mon = filtered[i];
                     return Card(
+                      color: Colors.white,
+                      surfaceTintColor: Colors.transparent,
                       elevation: 1,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       child: ListTile(
-                        leading: const CircleAvatar(child: Icon(Icons.forum)),
+                        leading: const CircleAvatar(
+                          child: Icon(Icons.forum),
+                          backgroundColor: Colors.white,
+                        ),
                         title: Text(mon.tenMonHoc ?? 'Môn học'),
                         subtitle: Text('Mã LHP: ${mon.maLopHocPhan}'),
                         trailing: const Icon(Icons.chevron_right),
