@@ -1,19 +1,13 @@
 import 'package:bluenet/screens/student/LichThiTab.dart';
 import 'package:bluenet/screens/student/LopHocPhan.dart';
-import 'package:bluenet/screens/student/cac_buoi_ddd.dart';
-import 'package:bluenet/screens/student/danh_sach_lop_ddd.dart';
 import 'package:bluenet/screens/student/ThoiKhoaBieuTab.dart';
 import 'package:bluenet/screens/teacher/HienThiLopDiemDanh.dart';
-import 'package:bluenet/screens/teacher/LichGiangDay.dart';
 import 'package:bluenet/screens/teacher/ThongBao.dart';
-import 'package:bluenet/screens/teacher/diemdanh.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-
 import '../teacher/BluetoothScanScreen.dart';
 import 'AttendanceCodeScreen.dart';
 import 'BluetoothAdvertiseScreen.dart';
-import 'CustomQRScannerScreen.dart';
 import 'DanhSachNhomChat.dart';
 import 'XemDiemScreen.dart';
 

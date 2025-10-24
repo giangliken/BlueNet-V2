@@ -36,7 +36,7 @@ class _TState extends State<T> {
       ];
       _navItems = const [
         BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Trang chủ'),
-        BottomNavigationBarItem(icon: Icon(Icons.calendar_today), label: 'Lịch giảng dạy'),
+        //BottomNavigationBarItem(icon: Icon(Icons.calendar_today), label: 'Lịch giảng dạy'),
         BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Tài khoản'),
       ];
     } else {
