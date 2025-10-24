@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:bluenet/screens/student/home_screen.dart';
+import 'package:bluenet/screens/student/ManHinhChinh.dart';
 import 'package:bluenet/extensions/snackbar_extension.dart';
 import 'package:http/http.dart' as http;
 import '../config.dart';

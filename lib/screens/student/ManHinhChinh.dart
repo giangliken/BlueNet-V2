@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'home_tab.dart';
+import 'TrangChuTab.dart';
 import 'ThoiKhoaBieuTab.dart';
 import 'package:bluenet/screens/student/AccountTab.dart';
-import 'package:bluenet/screens/student/thong_bao_tab.dart';
+import 'package:bluenet/screens/student/ThongBaoTab.dart';
 import 'package:bluenet/screens/teacher/LichGiangDay.dart';
 
 class T extends StatefulWidget {

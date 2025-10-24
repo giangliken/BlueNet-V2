@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../ChangePasswordScreen.dart';
 import '../NotificationSettingScreen.dart';
 
-import 'home_screen.dart';
+import 'ManHinhChinh.dart';
 
 class SettingTab extends StatelessWidget {
   final Map<String, dynamic> userData;
