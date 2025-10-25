@@ -9,7 +9,8 @@ import '../../config.dart';
 
 class AttendanceCodeScreen extends StatefulWidget {
   final Map<String, dynamic> userData;
-  const AttendanceCodeScreen({super.key, required this.userData});
+  final String? faceTicketId;
+  const AttendanceCodeScreen({super.key, required this.userData,this.faceTicketId});
 
   @override
   State<AttendanceCodeScreen> createState() => _AttendanceCodeScreenState();
