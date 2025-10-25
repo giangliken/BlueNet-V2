@@ -200,6 +200,7 @@ class _LopHocPhanScreenState extends State<LopHocPhanScreen> {
                 userData: widget.userData,
                 lopHocPhanId: mon.lopHocPhanId,
                 tenMonHoc: mon.tenMonHoc,
+                maLopHocPhan: mon.maLopHocPhan,
               ),
             ),
           );

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:haptic_feedback/haptic_feedback.dart';
 
-import 'home_screen.dart';
+import 'ManHinhChinh.dart';
 
 class AttendanceSuccessScreen extends StatelessWidget {
   final String message;

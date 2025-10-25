@@ -1,11 +1,6 @@
-import 'package:bluenet/screens/Login.dart';
-import 'package:bluenet/screens/student/setting_tab.dart';
+import 'package:bluenet/screens/student/CaiDatTab.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
 import '../../config.dart';
 
 class AccountTab extends StatefulWidget {
@@ -44,7 +39,7 @@ class _AccountTabState extends State<AccountTab> {
         body: _buildAdminView(),
       );
     } else if (userRole == "Student") {
-      return _buildStudentView(); // Trả về Scaffold đã có sẵn trong _buildStudentView()
+      return _buildStudentView();
     } else if (userRole == "Teacher") {
       return Scaffold(
         //appBar: AppBar(title: Text("Teacher Dashboard")),
@@ -65,8 +60,6 @@ class _AccountTabState extends State<AccountTab> {
     // Ghép domain config của bạn vào
     return "${AppConfig.apiBaseUrl}$avatarPath";
   }
-
-
 
   // Widget tái sử dụng để hiển thị thông tin tài khoản
   Widget _buildInfoCard(String title, String value, String description, {bool isHighlighted = false}) {

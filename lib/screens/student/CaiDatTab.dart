@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../ChangePasswordScreen.dart';
 import '../NotificationSettingScreen.dart';
 
-import 'home_screen.dart';
+import 'ManHinhChinh.dart';
 
 class SettingTab extends StatelessWidget {
   final Map<String, dynamic> userData;
@@ -23,9 +23,9 @@ class SettingTab extends StatelessWidget {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Colors.black), // Icon quay lại
           onPressed: () {
-            Navigator.pop(context); // Đóng SettingTab trước
+            Navigator.pop(context);
             Future.delayed(Duration(milliseconds: 200), () {
-              onGoAccountTab(); // Gọi hàm quay về AccountTab
+              onGoAccountTab();
             });
           },
         ),
@@ -111,7 +111,7 @@ class SettingTab extends StatelessWidget {
                       Navigator.pushAndRemoveUntil(
                         context,
                         MaterialPageRoute(builder: (context) => LoginScreen()),
-                            (Route<dynamic> route) => false, // Xóa toàn bộ route cũ
+                            (Route<dynamic> route) => false,
                       );
                     },
                     style: ElevatedButton.styleFrom(

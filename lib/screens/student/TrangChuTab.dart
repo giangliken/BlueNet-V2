@@ -1,25 +1,44 @@
+// lib/screens/student/HomeTab.dart
 import 'package:bluenet/screens/student/LichThiTab.dart';
 import 'package:bluenet/screens/student/LopHocPhan.dart';
-import 'package:bluenet/screens/student/cac_buoi_ddd.dart';
-import 'package:bluenet/screens/student/danh_sach_lop_ddd.dart';
 import 'package:bluenet/screens/student/ThoiKhoaBieuTab.dart';
 import 'package:bluenet/screens/teacher/HienThiLopDiemDanh.dart';
-import 'package:bluenet/screens/teacher/LichGiangDay.dart';
 import 'package:bluenet/screens/teacher/ThongBao.dart';
-import 'package:bluenet/screens/teacher/diemdanh.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-
+import '../../VerifyFaceScreen.dart';
+import '../../config.dart';
 import '../teacher/BluetoothScanScreen.dart';
 import 'AttendanceCodeScreen.dart';
 import 'BluetoothAdvertiseScreen.dart';
-import 'CustomQRScannerScreen.dart';
+import 'DanhSachNhomChat.dart';
 import 'XemDiemScreen.dart';
 
 class HomeTab extends StatelessWidget {
   final String role;
   final Map<String, dynamic> userData; // Thêm userData vào constructor
   HomeTab({Key? key, required this.role, required this.userData}) : super(key: key);
+
+  // ⭐ Helper: mở màn verify, trả về ticketId (null nếu fail/hủy)
+  Future<String?> _getFaceTicket(BuildContext context) async {
+    final result = await Navigator.push<Map<String, dynamic>?>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => VerifyFaceScreen(
+          apiBaseUrl: AppConfig.apiBaseUrl,
+          accessToken: userData['accessToken'],
+        ),
+      ),
+    );
+
+    if (result == null || result['ticketId'] == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Cần xác minh khuôn mặt để tiếp tục')),
+      );
+      return null;
+    }
+    return result['ticketId'] as String;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +47,7 @@ class HomeTab extends StatelessWidget {
       backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: Colors.white,
-        title: Text(
+        title: const Text(
           'Trang chủ',
           style: TextStyle(
               fontSize: 22, color: Colors.black, fontWeight: FontWeight.bold),
@@ -41,18 +60,18 @@ class HomeTab extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              const Text(
                 'Truy cập nhanh',
                 style: TextStyle(
                     fontSize: 16, color: Colors.black, fontWeight: FontWeight.bold),
               ),
-              SizedBox(height: 20),
+              const SizedBox(height: 20),
               Container(
                 decoration: BoxDecoration(
                   border: Border.all(color: Colors.grey.shade300),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                padding: EdgeInsets.all(10),
+                padding: const EdgeInsets.all(10),
                 child: AspectRatio(
                   aspectRatio: 3 / 2,
                   child: GridView.count(
@@ -60,29 +79,28 @@ class HomeTab extends StatelessWidget {
                     crossAxisSpacing: 16,
                     mainAxisSpacing: 16,
                     shrinkWrap: true,
-                    physics: NeverScrollableScrollPhysics(),
+                    physics: const NeverScrollableScrollPhysics(),
                     childAspectRatio: 1,
                     children: getQuickAccessItems(context),
                   ),
                 ),
 
               ),
-              SizedBox(height: 20,),
-              Text(
+              const SizedBox(height: 20,),
+              const Text(
                 'Tin BlueNet',
                 style: TextStyle(
                     fontSize: 16, color: Colors.black, fontWeight: FontWeight.bold),
               ),
-              SizedBox(height: 20,),
+              const SizedBox(height: 20,),
 
-              Text(
+              const Text(
                 'Hướng dẫn truy cập cổng thông tin nội bộ BlueNet',
                 style: TextStyle(
                   fontSize: 16,
                   color: Colors.black,
-                  //fontWeight: FontWeight.bold,
                 ),
-                softWrap: true, // mặc định là true
+                softWrap: true,
               ),
               Center(
                 child: Image.asset(
@@ -100,7 +118,7 @@ class HomeTab extends StatelessWidget {
     );
   }
 
-// Hàm trả về danh sách widget theo quyền
+  // Hàm trả về danh sách widget theo quyền
   List<Widget> getQuickAccessItems(BuildContext context) {
     if (role == 'Teacher') {
       return [
@@ -110,33 +128,19 @@ class HomeTab extends StatelessWidget {
               () {
             Navigator.push(
               context,
-              //MaterialPageRoute(builder: (context) => Diemdanh()), // Chuyển đến trang Điểm danh
-              MaterialPageRoute(builder: (context) => HienThiLopGiangDay(userData: userData)), // Chuyển đến trang Điểm danh
+              //MaterialPageRoute(builder: (context) => Diemdanh()),
+              MaterialPageRoute(builder: (context) => HienThiLopGiangDay(userData: userData)),
             );
-
           },
         ),
-        // buildQuickAccessItem(
-        //   'Lịch giảng dạy',
-        //   'assets/icons/study-student-svgrepo-com.svg',
-        //       () {
-        //     Navigator.push(
-        //       context,
-        //       MaterialPageRoute(builder: (context) => LichGiangDay(userData: userData)), // Chuyển đến trang Điểm danh
-        //     );
-        //
-        //   },
-        //
-        // ),
         buildQuickAccessItem(
           'Scan quảng bá',
           'assets/icons/checklist-minimalistic-svgrepo-com.svg',
               () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => BluetoothScanScreen()), // Chuyển đến trang Điểm danh
+              MaterialPageRoute(builder: (context) => BluetoothScanScreen()),
             );
-
           },
         ),
         buildQuickAccessItem(
@@ -145,9 +149,8 @@ class HomeTab extends StatelessWidget {
               () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => ThongBao(userData: userData)), // Chuyển đến trang Điểm danh
+              MaterialPageRoute(builder: (context) => ThongBao(userData: userData)),
             );
-
           },
         ),
       ];
@@ -159,7 +162,7 @@ class HomeTab extends StatelessWidget {
               () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => TKBTab(userData: userData)), // Chuyển đến trang Thời khóa biểu
+              MaterialPageRoute(builder: (context) => TKBTab(userData: userData)),
             );
           },
         ),
@@ -169,7 +172,7 @@ class HomeTab extends StatelessWidget {
               () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => LichThiTab(userData: userData)), // Chuyển đến trang Lịch thi
+              MaterialPageRoute(builder: (context) => LichThiTab(userData: userData)),
             );
           },
         ),
@@ -179,7 +182,7 @@ class HomeTab extends StatelessWidget {
               () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => LopHocPhanScreen(userData: userData,)), // Chuyển đến trang Lịch thi
+              MaterialPageRoute(builder: (context) => LopHocPhanScreen(userData: userData,)),
             );
           },
         ),
@@ -204,7 +207,7 @@ class HomeTab extends StatelessWidget {
               () {
             showModalBottomSheet(
               context: context,
-              shape: RoundedRectangleBorder(
+              shape: const RoundedRectangleBorder(
                 borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
               ),
               builder: (ctx) => Container(
@@ -214,30 +217,40 @@ class HomeTab extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text('Chọn phương thức điểm danh', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+                      const Text('Chọn phương thức điểm danh', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
                       const SizedBox(height: 16),
                       ListTile(
-                        leading: Icon(Icons.bluetooth, color: Colors.blue),
-                        title: Text('Điểm danh bằng Bluetooth'),
-                        onTap: () {
+                        leading: const Icon(Icons.bluetooth, color: Colors.blue),
+                        title: const Text('Điểm danh bằng Bluetooth'),
+                        onTap: () async {
                           Navigator.pop(ctx); // Đóng bottomsheet
+                          final ticketId = await _getFaceTicket(context);
+                          if (ticketId == null) return;
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => BluetoothAdvertiseScreen(userData: userData),
+                              builder: (context) => BluetoothAdvertiseScreen(
+                                userData: userData,
+                                faceTicketId: ticketId,
+                              ),
                             ),
                           );
                         },
                       ),
                       ListTile(
-                        leading: Icon(Icons.qr_code, color: Colors.green),
-                        title: Text('Điểm danh bằng QR'),
-                        onTap: () {
+                        leading: const Icon(Icons.qr_code, color: Colors.green),
+                        title: const Text('Điểm danh bằng QR'),
+                        onTap: () async {
                           Navigator.pop(ctx);
+                          final ticketId = await _getFaceTicket(context);
+                          if (ticketId == null) return;
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => AttendanceCodeScreen(userData: userData,),
+                              builder: (context) => AttendanceCodeScreen(
+                                userData: userData,
+                                faceTicketId: ticketId,
+                              ),
                             ),
                           );
                         },
@@ -250,12 +263,22 @@ class HomeTab extends StatelessWidget {
           },
         ),
 
+        buildQuickAccessItem(
+          "Nhóm Chat",
+          'assets/icons/group-chat-icon.svg',
+              () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => GroupChatListScreen(userData: userData),
+              ),
+            );
+          },
+        ),
+
       ];
     }
   }
-
-
-
 
   Widget buildQuickAccessItem(String title, String imagePath, VoidCallback onTap) {
     return GestureDetector(
@@ -263,7 +286,7 @@ class HomeTab extends StatelessWidget {
       child: Column(
         children: [
           Container(
-            padding: EdgeInsets.all(10),
+            padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               color: Colors.grey.shade200,
               borderRadius: BorderRadius.circular(10),
@@ -272,12 +295,12 @@ class HomeTab extends StatelessWidget {
                 ? SvgPicture.asset(imagePath, width: 45, height: 45) // Load SVG
                 : Image.asset(imagePath, width: 45, height: 45), // Load PNG/JPG
           ),
-          SizedBox(height: 5),
+          const SizedBox(height: 5),
           SizedBox(
             width: 90, // Điều chỉnh chiều rộng để tránh xuống dòng
             child: Text(
               title,
-              style: TextStyle(fontSize: 12), // Giảm kích thước nếu cần
+              style: const TextStyle(fontSize: 12), // Giảm kích thước nếu cần
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,

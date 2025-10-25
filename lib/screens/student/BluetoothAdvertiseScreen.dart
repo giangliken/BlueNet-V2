@@ -3,12 +3,11 @@ import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'cac_buoi_ddd.dart';
 
 class BluetoothAdvertiseScreen extends StatefulWidget {
   final Map<String, dynamic> userData;
-
-  const BluetoothAdvertiseScreen({Key? key, required this.userData}) : super(key: key);
+  final String? faceTicketId;
+  const BluetoothAdvertiseScreen({Key? key, required this.userData,this.faceTicketId}) : super(key: key);
 
   @override
   State<BluetoothAdvertiseScreen> createState() => _BluetoothAdvertiseScreenState();
