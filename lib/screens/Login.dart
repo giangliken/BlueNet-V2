@@ -7,12 +7,13 @@ import 'package:flutter/material.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:bluenet/screens/student/home_screen.dart';
+import 'package:bluenet/screens/student/ManHinhChinh.dart';
 import 'package:bluenet/extensions/snackbar_extension.dart';
 import 'package:http/http.dart' as http;
 import '../config.dart';
 import '../services/GoogleAuthService.dart';
 import '../services/TokenService.dart';
+import 'EnrollFaceScreen.dart';
 import 'ForgotPasswordScreen.dart';
 
 
@@ -71,16 +72,64 @@ class _LoginScreenState extends State<LoginScreen> {
       await _saveUserData(result.userData!);
       await updateFcmTokenToServer(userData);
 
-      context.showMessage("Đăng nhập thành công!",isSuccess: true);
       print('UserData: ${result.userData}');
-      // Điều hướng vào app
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (context) => T(userData: userData)),
-            (route) => false,
-      );
+
+      await _afterLoginGo(userData);
+
     } else {
       context.showMessage(result.message ?? "Đăng nhập thất bại");
     }
+  }
+
+  Future<bool> _isFaceRegistered(String token) async {
+    try {
+      final res = await http.get(
+        Uri.parse("${AppConfig.apiBaseUrl}/api/face/status"),
+        headers: {'Authorization': 'Bearer $token', 'Accept': 'application/json'},
+      );
+      if (res.statusCode != 200) return false;
+      final data = jsonDecode(res.body) as Map<String, dynamic>;
+      return data['enrolled'] == true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+
+  Future<bool> _openEnrollFaceScreen(String token) async {
+    final ok = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => EnrollFaceScreen(
+          apiBaseUrl: AppConfig.apiBaseUrl,
+          accessToken: token,
+        ),
+      ),
+    );
+    return ok == true;
+  }
+
+  Future<void> _afterLoginGo(Map<String, dynamic> userData) async {
+    final token = (userData['accessToken'] ?? '') as String;
+    if (token.isEmpty) {
+      context.showMessage('Thiếu access token');
+      return;
+    }
+
+    final hasFace = await _isFaceRegistered(token);
+    if (!hasFace) {
+      context.showMessage('Tài khoản chưa có dữ liệu khuôn mặt. Vui lòng đăng ký.');
+      final done = await _openEnrollFaceScreen(token);
+      if (!done) {
+        context.showMessage('Bạn phải hoàn tất đăng ký khuôn mặt để tiếp tục.');
+        return;
+      }
+    }
+    context.showMessage("Đăng nhập thành công!",isSuccess: true);
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (context) => T(userData: userData)),
+          (route) => false,
+    );
   }
 
 
@@ -135,13 +184,10 @@ class _LoginScreenState extends State<LoginScreen> {
         await updateFcmTokenToServer(userData);
 
         //print('Dữ liệu người dùng: ${userData}');
-        context.showMessage("Đăng nhập thành công!",isSuccess: true);
 
         // Điều hướng vào app
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (context) => T(userData: userData)),
-              (route) => false,
-        );
+        await _afterLoginGo(userData);
+
       } else {
         String msg;
         try {

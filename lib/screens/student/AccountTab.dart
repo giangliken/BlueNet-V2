@@ -1,4 +1,4 @@
-import 'package:bluenet/screens/student/setting_tab.dart';
+import 'package:bluenet/screens/student/CaiDatTab.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../../config.dart';
