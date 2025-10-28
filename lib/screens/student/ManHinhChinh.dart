@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'TrangChuTab.dart';
+import '../TrangChuTab.dart';
 import 'ThoiKhoaBieuTab.dart';
 import 'package:bluenet/screens/student/AccountTab.dart';
 import 'package:bluenet/screens/student/ThongBaoTab.dart';
@@ -23,7 +23,7 @@ class _TState extends State<T> {
   @override
   void initState() {
     super.initState();
-    role = widget.userData['role'] ?? 'Unknown'; // Nếu không có vai trò thì mặc định không có quyền
+    role = widget.userData['role'] ?? 'Unknown';
 
     if (role == 'Teacher') {
       _screens = [
@@ -31,7 +31,7 @@ class _TState extends State<T> {
         LichGiangDay(userData: widget.userData),
         AccountTab(
           userData: widget.userData,
-          onGoAccountTab: onGoAccountTab, // Đảm bảo callback chính xác
+          onGoAccountTab: onGoAccountTab,
         ),
       ];
       _navItems = const [
@@ -40,14 +40,13 @@ class _TState extends State<T> {
         BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Tài khoản'),
       ];
     } else {
-      // Dành cho sinh viên
       _screens = [
         HomeTab(role: role,userData: widget.userData,),
         TKBTab(userData: widget.userData,),
         ThongBaoScreen(userData: widget.userData,),
         AccountTab(
           userData: widget.userData,
-          onGoAccountTab: onGoAccountTab, // Đảm bảo callback chính xác
+          onGoAccountTab: onGoAccountTab,
         ),
       ];
       _navItems = const [
@@ -66,10 +65,9 @@ class _TState extends State<T> {
     });
   }
 
-  // Chuyển về tab Account
   void onGoAccountTab() {
     setState(() {
-      _currentIndex = (role == 'Admin') ? 2 : 3; // Điều chỉnh cho phù hợp với vai trò
+      _currentIndex = (role == 'Admin') ? 2 : 3;
     });
   }
 
@@ -81,12 +79,12 @@ class _TState extends State<T> {
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentIndex,
         onTap: (index) => setState(() => _currentIndex = index),
-        items: _navItems, // Load danh sách item theo vai trò
+        items: _navItems,
 
-        selectedItemColor: Colors.blue,  // Màu biểu tượng khi được chọn
-        unselectedItemColor: Colors.grey,  // Màu biểu tượng khi chưa chọn
-        backgroundColor: Colors.white, // Màu nền của thanh điều hướng
-        type: BottomNavigationBarType.fixed, // Đảm bảo các biểu tượng hiển thị rõ ràng
+        selectedItemColor: Colors.blue,
+        unselectedItemColor: Colors.grey,
+        backgroundColor: Colors.white,
+        type: BottomNavigationBarType.fixed,
 
       ),
     );

@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../config.dart';
-import '../../models/DiemDanhViewModel.dart';
+import '../../models/SinhVienViewModel/DiemDanhViewModel.dart';
 import '../../services/network.dart';
 
 class BuoiDiemDanhScreen extends StatefulWidget {

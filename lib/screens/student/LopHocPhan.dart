@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import '../../config.dart';
-import '../../models/LopHocPhanViewModel.dart';
+import '../../models/SinhVienViewModel/LopHocPhanViewModel.dart';
 import '../../services/network.dart';
 import 'BuoiDiemDanhScreen.dart';
 
