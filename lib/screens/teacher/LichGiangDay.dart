@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import '../../config.dart';
-import '../../models/LichGiangDayViewModel.dart';
+import '../../models/GiangVienViewModel/LichGiangDayViewModel.dart';
 import '../../services/network.dart';
 
 class LichGiangDay extends StatefulWidget {
