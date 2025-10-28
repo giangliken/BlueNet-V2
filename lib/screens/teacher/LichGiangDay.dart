@@ -186,8 +186,30 @@ class _LichGiangDayState extends State<LichGiangDay> {
           if (snapshot.hasError) {
             return Center(child: Text(snapshot.error.toString(), style: const TextStyle(color: Colors.red)));
           }
-          if (!snapshot.hasData || snapshot.data!.isEmpty) {
-            return const Center(child: Text("Không có lịch giảng dạy."));
+          if (!snapshot.hasData) {
+            return const Center(
+              child: Text(
+                "Không có dữ liệu hiển thị.",
+                style: TextStyle(fontSize: 16, color: Colors.grey),
+              ),
+            );
+          }
+
+          final data = snapshot.data;
+          if (data == null || data.isEmpty) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: const [
+                  Icon(Icons.event_busy, size: 64, color: Colors.grey),
+                  SizedBox(height: 12),
+                  Text(
+                    "Không có lịch giảng dạy.",
+                    style: TextStyle(fontSize: 16, color: Colors.grey),
+                  ),
+                ],
+              ),
+            );
           }
 
           _initMinMaxMondayIfNeeded(snapshot.data!);
