@@ -1,363 +1,280 @@
-import 'dart:io';
-
-import 'package:bluenet/screens/student/BluetoothAdvertiseScreen.dart';
-import 'package:bluenet/screens/teacher/BluetoothScan.dart';
-import 'package:bluenet/screens/teacher/diemdanh.dart';
-import 'package:excel/excel.dart';
-import 'package:firebase_database/firebase_database.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:permission_handler/permission_handler.dart';
 
-class DanhSachBuoiDiemDanh extends StatefulWidget {
-  final String ID;
-  final String ClassID;
+import '../../config.dart';
+import '../../models/GiangVienViewModel/LopHocPhanGVViewModel.dart';
+import '../../services/network.dart';
+import 'diemdanh.dart';
 
-  const DanhSachBuoiDiemDanh({Key? key, required this.ID, required this.ClassID}) : super(key: key);
+class DanhSachBuoiDiemDanhGV extends StatefulWidget {
+  final Map<String, dynamic> userData;
+  final int lopHocPhanId;
+  final String maLopHocPhan;
+
+  const DanhSachBuoiDiemDanhGV({
+    Key? key,
+    required this.userData,
+    required this.lopHocPhanId,
+    required this.maLopHocPhan,
+  }) : super(key: key);
 
   @override
-  _DanhSachBuoiDiemDanhState createState() => _DanhSachBuoiDiemDanhState();
+  State<DanhSachBuoiDiemDanhGV> createState() => _DanhSachBuoiDiemDanhGVState();
 }
 
-class _DanhSachBuoiDiemDanhState extends State<DanhSachBuoiDiemDanh> {
+class _DanhSachBuoiDiemDanhGVState extends State<DanhSachBuoiDiemDanhGV> {
+  late Future<List<GVBuoiDiemDanhVM>> _futureSessions;
 
-  Future<List<Map<String, dynamic>>> fetchBuoiDiemDanh(String classID) async {
-    final DatabaseReference ref = FirebaseDatabase.instance.ref("attendancesessions");
-    final snapshot = await ref.get();
+  @override
+  void initState() {
+    super.initState();
+    _futureSessions = _fetchSessions();
+  }
 
-    if (!snapshot.exists) return []; // Nếu không có dữ liệu thì trả về danh sách rỗng.
+  String _fmt(DateTime d) => DateFormat('dd/MM/yyyy').format(d);
 
-    final data = Map<String, dynamic>.from(snapshot.value as Map);
+  Future<List<GVBuoiDiemDanhVM>> _fetchSessions() async {
+    final token = (widget.userData['accessToken'] ?? '').toString();
+    try {
+      final url = '${AppConfig.apiBaseUrl}/api/lophocphan/${widget.lopHocPhanId}/buoidiemdanh';
+      final res = await dio.get(
+        url,
+        options: Options(
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
+          },
+          sendTimeout: const Duration(seconds: 10),
+          receiveTimeout: const Duration(seconds: 10),
+        ),
+      );
 
-    List<Map<String, dynamic>> sessions = [];
-
-    data.forEach((key, value) {
-      if (value is Map) {
-        final session = Map<String, dynamic>.from(value);
-        final lopId = session["lop_hoc_id"];
-        final ngay = session["ngaytao"];
-        final trangthai = session["status"];
-        final buoi = session["buoi"];
-
-        if (lopId == classID) {
-          sessions.add({
-            "id": key,
-            "ngaytao": ngay ?? "Không rõ", // Nếu không có ngày kích hoạt thì mặc định là "Không rõ"
-            "status": trangthai ?? "Không rõ", // Nếu không có trạng thái thì mặc định là "Không rõ"
-            "buoi": buoi ?? "Không rõ",
-          });
-        }
+      if (res.statusCode == 200) {
+        final parsed = GVBuoiDiemDanhListResponse.fromJson(res.data as Map<String, dynamic>);
+        // Group theo ngày + đánh số "Lần" theo thứ tự tăng trong ngày nếu muốn hiển thị
+        return parsed.data;
+      } else {
+        throw Exception('Lỗi API: ${res.statusCode}\n${res.data}');
       }
-    });
-
-    sessions.sort((a, b) {
-      int aBuoi = int.tryParse(a["buoi"].toString()) ?? 0;
-      int bBuoi = int.tryParse(b["buoi"].toString()) ?? 0;
-      return aBuoi.compareTo(bBuoi);
-    });
-
-    return sessions; // Trả về danh sách các buổi điểm danh
-  }
-
-  Future<void> _addNewSession(BuildContext context, String buoi) async {
-    final ref = FirebaseDatabase.instance.ref("attendancesessions");
-    final classRef = FirebaseDatabase.instance.ref("classsess/${widget.ID}");
-    final formattedDateTime = DateFormat('dd/MM/yyyy HH:mm:ss').format(DateTime.now());
-
-    final newRef = ref.push();
-    await newRef.set({
-      "buoi": buoi,
-      "lop_hoc_id": widget.ID,
-      "ma_lop": widget.ClassID,
-      "ngaytao": formattedDateTime,
-      "status": "Chưa kích hoạt",
-    });
-  }
-
-  Future<Map<String, dynamic>> fetchStudentsForClass(String classID) async {
-    final ref = FirebaseDatabase.instance.ref('classes');
-    final snapshot = await ref.child(classID).get();
-
-    if (!snapshot.exists) {
-      print("Không có lớp học này.");
-      return {};
-    }
-
-    final classData = Map<String, dynamic>.from(snapshot.value as Map);
-
-    // Lấy danh sách sinh viên từ lớp học
-    if (classData.containsKey('students')) {
-      final students = Map<String, dynamic>.from(classData['students']);
-      return students;
-    } else {
-      print("Không có sinh viên trong lớp này.");
-      return {};
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) return [];
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.receiveTimeout) {
+        throw Exception('Timeout! Server không phản hồi (10s)');
+      } else if (e.type == DioExceptionType.badResponse) {
+        throw Exception('Server trả lỗi: ${e.response?.statusCode}');
+      } else {
+        throw Exception('Mất mạng hoặc lỗi không xác định');
+      }
+    } catch (e) {
+      throw Exception('Đã xảy ra lỗi: $e');
     }
   }
 
-  Future<void> addStudentsToSession(String sessionID, String classID) async {
-    final students = await fetchStudentsForClass(classID); // Map<String, bool>
+  Future<bool> _hasStudents() async {
+    final token = (widget.userData['accessToken'] ?? '').toString();
+    try {
+      final url = '${AppConfig.apiBaseUrl}/api/chitietlophocphan/${widget.maLopHocPhan}';
+      final res = await dio.get(
+        url,
+        options: Options(
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
+          },
+          sendTimeout: const Duration(seconds: 10),
+          receiveTimeout: const Duration(seconds: 10),
+        ),
+      );
+      if (res.statusCode == 200) {
+        final data = (res.data as Map<String, dynamic>)['data'] as Map<String, dynamic>?;
+        final svs = (data?['danhSachSinhVien'] as List?) ?? const [];
+        return svs.isNotEmpty;
+      }
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
 
-    // Kiểm tra nếu không có sinh viên trong lớp
-    if (students.isEmpty) {
-      print('Không có sinh viên trong lớp này.');
+  Future<void> _createSession() async {
+    final token = (widget.userData['accessToken'] ?? '').toString();
+
+    // 1) Check lớp có SV không
+    final ok = await _hasStudents();
+    if (!ok) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Lớp chưa có danh sách sinh viên. Không thể tạo buổi điểm danh.')),
+      );
       return;
     }
 
-    final sessionRef = FirebaseDatabase.instance.ref('attendancesessions/$sessionID/students');
+    // 2) Gọi API tạo buổi
+    try {
+      final url = '${AppConfig.apiBaseUrl}/api/lophocphan/${widget.lopHocPhanId}/buoidiemdanh/tao';
+      final res = await dio.post(
+        url,
+        data: {
+          'Ngay': DateTime.now().toIso8601String(),
+          'ExpireAt': DateTime.now().add(const Duration(minutes: 20)).toIso8601String(),
+          'GhiChu': null,
+        },
+        options: Options(
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
+          },
+          sendTimeout: const Duration(seconds: 10),
+          receiveTimeout: const Duration(seconds: 10),
+        ),
+      );
 
-    final Map<String, dynamic> studentsToAdd = {};
-
-    for (final entry in students.entries) {
-      final studentID = entry.key;
-      final hasJoined = entry.value;
-
-      final studentRef = FirebaseDatabase.instance.ref('students/$studentID');
-      final studentSnapshot = await studentRef.get();
-
-      if (studentSnapshot.exists) {
-        final studentData = Map<String, dynamic>.from(studentSnapshot.value as Map);
-        final studentName = ((studentData['hoSv'] ?? '') + ' ' + (studentData['tenSv'] ?? '')).trim();
-        final bluetoothID = studentData['bluetoothId'] ?? 'Không xác định';
-
-        final studentInfo = {
-          "bluetoothID": bluetoothID,
-          "status": "Chưa điểm danh",
-          "studentID": int.tryParse(studentID) ?? studentID,
-          "studentName": studentName,
-          "timecheckedin": "Chưa điểm danh",
-        };
-
-        studentsToAdd[studentID] = studentInfo;
-
-        print('MSSV: $studentID, Tên: $studentName, bluetoothID: $bluetoothID, Đã tham gia: $hasJoined');
+      if (res.statusCode == 200 || res.statusCode == 201) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Tạo buổi điểm danh thành công!')),
+        );
+        setState(() {
+          _futureSessions = _fetchSessions();
+        });
       } else {
-        print('Không tìm thấy thông tin sinh viên với MSSV: $studentID');
+        throw Exception('API trả mã ${res.statusCode}');
       }
+    } on DioException catch (e) {
+      final msg = e.response?.data?.toString() ?? e.message ?? 'Lỗi không xác định';
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Tạo buổi thất bại: $msg')));
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Tạo buổi thất bại: $e')));
     }
-
-    await sessionRef.update(studentsToAdd);
-
-    print("✅ Đã thêm ${studentsToAdd.length} sinh viên vào buổi điểm danh $sessionID");
-  }
-
-  // Hàm lấy thời gian hiện tại dạng HH:mm
-  String getCurrentTime() {
-    final now = DateTime.now();
-    return "${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}";
-  }
-
-  Future<void> _showMessage(BuildContext context, String message, {bool isSuccess = false}) async {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: isSuccess ? Colors.green : Colors.red,
-      ),
-    );
-
-    // Sau khi thông báo thành công, làm mới lại dữ liệu
-    if (isSuccess) {
-      setState(() {
-        // Chỉ cần gọi setState() để làm mới giao diện
-        // fetch lại dữ liệu của buổi điểm danh
-      });
-    }
-  }
-
-
-  void testExcelSheetOperations(Excel excel) {
-    // Lấy sheet hoặc tạo mới nếu chưa có
-    Sheet sheetObject = excel['SheetName'];
-
-    // Lấy cell A1
-    var cell = sheetObject.cell(CellIndex.indexByString('A1'));
-
-    // Thử đặt giá trị các kiểu khác nhau cho cell
-    cell.value = null; // Xóa giá trị cũ
-    cell.value = TextCellValue('Some Text');
-    cell.value = IntCellValue(8);
-    cell.value = BoolCellValue(true);
-    cell.value = DoubleCellValue(13.37);
-    cell.value = DateCellValue(year: 2023, month: 4, day: 20);
-    cell.value = TimeCellValue(hour: 20, minute: 15, second: 5, millisecond: 0);
-    cell.value = DateTimeCellValue(year: 2023, month: 4, day: 20, hour: 15, minute: 30);
-
-    // In ra loại giá trị của cell
-    print('CellType: ' + (switch (cell.value) {
-      null => 'empty cell',
-      TextCellValue() => 'text',
-      FormulaCellValue() => 'formula',
-      IntCellValue() => 'int',
-      BoolCellValue() => 'bool',
-      DoubleCellValue() => 'double',
-      DateCellValue() => 'date',
-      TimeCellValue() => 'time',
-      DateTimeCellValue() => 'date with time',
-      _ => 'unknown',
-    }));
-
-  }
-
-
-  Future<String> saveExcelFile(Excel excel) async {
-    final directory = await getApplicationDocumentsDirectory(); // hoặc getExternalStorageDirectory()
-    final path = directory.path;
-    final fileBytes = excel.save();
-
-    final file = File('$path/my_excel_file.xlsx');
-    await file.writeAsBytes(fileBytes!);
-
-    return file.path;  // trả về đường dẫn file vừa lưu
   }
 
   @override
   Widget build(BuildContext context) {
-    //String malop = widget.ClassID;
-    //print("ID lớp học là: $malop");
-
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: Colors.white,
-        title: Text('Danh sách buổi điểm danh', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(
+          'Buổi điểm danh - ${widget.maLopHocPhan}',
+          style: const TextStyle(fontSize: 20, color: Colors.black, fontWeight: FontWeight.bold),
+        ),
+        elevation: 0,
         actions: [
           IconButton(
-            icon: Icon(Icons.file_download, color: Colors.green),
-            tooltip: 'Xuất Excel',
-            onPressed: () async {
-
-            },
+            icon: const Icon(Icons.add_circle_outline, color: Colors.blue),
+            tooltip: 'Tạo buổi điểm danh',
+            onPressed: _createSession,
           ),
         ],
       ),
+      body: RefreshIndicator(
+        onRefresh: () async {
+          setState(() {
+            _futureSessions = _fetchSessions();
+          });
+          await _futureSessions;
+        },
+        child: FutureBuilder<List<GVBuoiDiemDanhVM>>(
+          future: _futureSessions,
+          builder: (context, s) {
+            if (s.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (s.hasError) {
+              return Center(
+                child: Text('Lỗi: ${s.error}', style: const TextStyle(color: Colors.red)),
+              );
+            }
 
-      backgroundColor: Colors.white,
-      body: FutureBuilder<List<Map<String, dynamic>>>(
-        future: fetchBuoiDiemDanh(widget.ID),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return Center(child: CircularProgressIndicator());
-          }
+            final list = s.data ?? [];
+            if (list.isEmpty) {
+              return const Center(child: Text('Chưa có buổi điểm danh nào'));
+            }
 
-          if (snapshot.hasError) {
-            return Center(child: Text('Lỗi: ${snapshot.error}'));
-          }
+            // Group theo ngày để hiển thị "Lần 1, Lần 2" trong ngày
+            final Map<DateTime, List<GVBuoiDiemDanhVM>> grouped = {};
+            for (final b in list) {
+              final k = DateTime(b.ngay.year, b.ngay.month, b.ngay.day);
+              grouped.putIfAbsent(k, () => []).add(b);
+            }
+            final keys = grouped.keys.toList()..sort((a, b) => b.compareTo(a));
 
-          if (!snapshot.hasData || snapshot.data!.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text('Không có buổi điểm danh nào'),
-                  SizedBox(height: 20),
-                ],
-              ),
-            );
-          }
-
-          final List<Map<String, dynamic>> data = snapshot.data!;
-          return ListView.builder(
-            itemCount: data.length,
-            itemBuilder: (context, index) {
-              final sessionData = data[index];
-              return ListTile(
-                title: Text('Buổi: ${sessionData["buoi"]}', style: TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: Column(
+            return ListView.builder(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              itemCount: keys.length,
+              itemBuilder: (context, idx) {
+                final day = keys[idx];
+                final items = grouped[day]!..sort((a, b) => a.createdAt?.compareTo(b.createdAt ?? a.createdAt ?? a.ngay) ?? 0);
+                return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Trạng thái: ${sessionData["status"]}'),
-                    Text('Ngày tạo: ${sessionData["ngaytao"]}'),
-                  ],
-                ),
-                onTap: () async {
-                  final sessionID = sessionData["id"];
-                  final status = sessionData["status"]; // Lấy trạng thái hiện tại của buổi điểm danh
-                  if (status == "Chưa kích hoạt") {
-                    showDialog(
-                      context: context,
-                      barrierDismissible: false,
-                      builder: (BuildContext context) {
-                        return Dialog(
-                          backgroundColor: Colors.transparent,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Image.asset('assets/images/loading.gif', width: 100),
-                              const SizedBox(height: 16),
-                              const Text("Đang khởi tạo...", style: TextStyle(color: Colors.white)),
-                            ],
-                          ),
-                        );
-                      },
-                    );
+                    if (idx != 0)
+                      const Divider(height: 18, thickness: 1, color: Color(0xFFE0E0E0)),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                      child: Text(
+                        _fmt(day),
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.red),
+                      ),
+                    ),
+                    ...items.asMap().entries.map((e) {
+                      final lan = e.key + 1;
+                      final it = e.value;
+                      final subtitle = <String>[
+                        if ((it.ghiChu ?? '').isNotEmpty) 'Ghi chú: ${it.ghiChu}',
+                        if (it.expireAt != null) 'Hết hạn: ${DateFormat('HH:mm dd/MM').format(it.expireAt!)}',
+                      ].join(' • ');
 
-                    try {
-                      await FirebaseDatabase.instance.ref('attendancesessions/$sessionID').update({
-                        "status": "Đã kích hoạt",
-                      });
-
-                      await addStudentsToSession(sessionID, widget.ClassID);
-
-                      Navigator.of(context).pop();
-
-                      showDialog(
-                        context: context,
-                        barrierDismissible: false,
-                        builder: (BuildContext context) {
-                          return Dialog(
-                            backgroundColor: Colors.transparent,
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Image.asset('assets/images/success.gif', width: 100),
-                                const SizedBox(height: 16),
-                                const Text("Khởi tạo thành công!", style: TextStyle(color: Colors.white)),
-                              ],
-                            ),
-                          );
-                        },
+                      return Card(
+                        color: Colors.white,
+                        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        elevation: 0,
+                        child: ListTile(
+                          title: Text('Lần $lan', style: const TextStyle(fontWeight: FontWeight.w600)),
+                          subtitle: subtitle.isEmpty ? null : Text(subtitle),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () async {
+                            final ok = await _hasStudents();
+                            if (!ok) {
+                              if (!mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('Lớp chưa có sinh viên — không thể điểm danh.')),
+                              );
+                              return;
+                            }
+                            // TODO: nếu màn Diemdanh của bạn dùng Firebase sessionId,
+                            // bạn có thể ánh xạ it.id -> sessionId tương ứng.
+                            // Ở đây minh hoạ push kèm id numeric từ API:
+                            print('Id là: ${it.id}' );
+                            if (!mounted) return;
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => Diemdanh(sessionID: it.id.toString(),userData: widget.userData,),
+                              ),
+                            );
+                          },
+                        ),
                       );
-
-                      await Future.delayed(Duration(seconds: 3));
-                      Navigator.of(context).pop();
-
-                      _showMessage(context, "Khởi tạo thành công!. Bấm lần nữa để điểm danh!", isSuccess: true);
-                    } catch (e) {
-                      Navigator.of(context).pop();
-                      _showMessage(context, "Lỗi khi thêm sinh viên: $e", isSuccess: false);
-                    }
-                  } else if(status == "Đã kích hoạt"){
-                    //print("Là vâậy đó $sessionID");
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => Diemdanh(sessionID: sessionID,)), // Chuyển đến trang Thời khóa biểu
-                    );
-                  }
-                },
-              );
-            },
-          );
-        },
+                    }),
+                  ],
+                );
+              },
+            );
+          },
+        ),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () async {
-          final sessions = await fetchBuoiDiemDanh(widget.ID);
-
-          List<int> existingBuoiNumbers = sessions
-              .map((session) => int.tryParse(session["buoi"].toString()) ?? 0)
-              .toList();
-
-          int nextBuoi = existingBuoiNumbers.isEmpty
-              ? 1
-              : (existingBuoiNumbers.reduce((a, b) => a > b ? a : b) + 1);
-
-          await _addNewSession(context, nextBuoi.toString());
-
-          (context as Element).reassemble();
-        },
-        backgroundColor: Colors.green,
+        onPressed: _createSession,
+        backgroundColor: Colors.blue,
         foregroundColor: Colors.white,
-        child: Icon(Icons.add),
+        child: const Icon(Icons.add),
       ),
     );
   }
