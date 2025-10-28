@@ -13,7 +13,7 @@ import 'package:http/http.dart' as http;
 import '../config.dart';
 import '../services/GoogleAuthService.dart';
 import '../services/TokenService.dart';
-import 'EnrollFaceScreen.dart';
+import 'student/EnrollFaceScreen.dart';
 import 'ForgotPasswordScreen.dart';
 
 

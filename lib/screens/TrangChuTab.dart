@@ -5,7 +5,7 @@ import 'package:bluenet/screens/teacher/HienThiLopDiemDanh.dart';
 import 'package:bluenet/screens/teacher/ThongBao.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import '../VerifyFaceScreen.dart';
+import 'student/VerifyFaceScreen.dart';
 import '../config.dart';
 import 'teacher/BluetoothScanScreen.dart';
 import 'student/AttendanceCodeScreen.dart';
