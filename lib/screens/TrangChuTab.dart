@@ -2,6 +2,7 @@ import 'package:bluenet/screens/student/LichThiTab.dart';
 import 'package:bluenet/screens/student/LopHocPhan.dart';
 import 'package:bluenet/screens/student/ThoiKhoaBieuTab.dart';
 import 'package:bluenet/screens/teacher/HienThiLopGiangDay.dart';
+import 'package:bluenet/screens/teacher/LichGiangDay.dart';
 import 'package:bluenet/screens/teacher/ThongBao.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -120,8 +121,8 @@ class HomeTab extends StatelessWidget {
     if (role == 'Teacher') {
       return [
         buildQuickAccessItem(
-          'Điểm danh',
-          'assets/icons/checklist-minimalistic-svgrepo-com.svg',
+          'Lớp học phần',
+          'assets/icons/person-chalkboard-solid-full.svg',
               () {
             Navigator.push(
               context,
@@ -132,7 +133,7 @@ class HomeTab extends StatelessWidget {
         ),
         buildQuickAccessItem(
           'Scan quảng bá',
-          'assets/icons/checklist-minimalistic-svgrepo-com.svg',
+          'assets/icons/search-svgrepo-com.svg',
               () {
             Navigator.push(
               context,
@@ -147,6 +148,28 @@ class HomeTab extends StatelessWidget {
             Navigator.push(
               context,
               MaterialPageRoute(builder: (context) => ThongBao(userData: userData)),
+            );
+          },
+        ),
+        buildQuickAccessItem(
+          'Lịch giảng dạy',
+          'assets/icons/calendar-svgrepo-com.svg',
+              () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => LichGiangDay(userData: userData)),
+            );
+          },
+        ),
+        buildQuickAccessItem(
+          "Nhóm Chat",
+          'assets/icons/group-chat-icon.svg',
+              () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => GroupChatListScreen(userData: userData),
+              ),
             );
           },
         ),

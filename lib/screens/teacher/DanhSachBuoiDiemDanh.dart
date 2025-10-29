@@ -5,7 +5,7 @@ import 'package:intl/intl.dart';
 import '../../config.dart';
 import '../../models/GiangVienViewModel/LopHocPhanGVViewModel.dart';
 import '../../services/network.dart';
-import 'diemdanh.dart';
+import 'DiemDanh.dart';
 
 class DanhSachBuoiDiemDanhGV extends StatefulWidget {
   final Map<String, dynamic> userData;

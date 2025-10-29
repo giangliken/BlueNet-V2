@@ -7,7 +7,6 @@ import 'package:intl/intl.dart';
 import '../../config.dart';
 import '../../services/BluetoothService.dart';
 import '../../services/network.dart';
-import 'TaoBuoiDiemDanh.dart';
 
 class Diemdanh extends StatelessWidget {
   final String sessionID;
