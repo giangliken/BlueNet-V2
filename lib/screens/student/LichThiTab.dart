@@ -15,7 +15,7 @@ class LichThiTab extends StatefulWidget {
   State<LichThiTab> createState() => _LichThiTabState();
 }
 
-// Helper functions
+//Hàm lấy thứ dựa vào ngày
 String getThuVN(DateTime d) {
   const thu = [
     "Chủ nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"
@@ -23,6 +23,8 @@ String getThuVN(DateTime d) {
   return thu[d.weekday % 7];
 }
 
+
+//Hàm chuẩn hóa giờ
 String formatTimeVN(String? gio) {
   if (gio == null || gio.isEmpty) return "";
   final parts = gio.split(":");
@@ -30,6 +32,7 @@ String formatTimeVN(String? gio) {
   return "${parts[0]}:${parts[1]}";
 }
 
+//Hàm chuẩn hóa ngày
 String formatDateVN(String iso) {
   if (iso.isEmpty) return "";
   try {
@@ -40,6 +43,7 @@ String formatDateVN(String iso) {
   }
 }
 
+//Hàm tính toán số phút dựa vào giờ bắt đầu và giờ kết thúc
 int calcSoPhut(String start, String end) {
   try {
     final s = start.split(":");
@@ -52,6 +56,7 @@ int calcSoPhut(String start, String end) {
   }
 }
 
+//Hàm lấy lịch thi dựa vào MSSV
 Future<List<LichThiHocKy>> fetchLichThiByMSSV(
     String mssv,
     String accessToken,
@@ -77,7 +82,6 @@ Future<List<LichThiHocKy>> fetchLichThiByMSSV(
       throw Exception('Failed to load lịch thi: ${response.statusCode}\n${response.data}');
     }
   } on DioException catch (e) {
-    // Nếu lỗi 404, trả về empty list!
     if (e.response?.statusCode == 404) {
       return [];
     }
@@ -181,7 +185,6 @@ class _LichThiTabState extends State<LichThiTab> {
                 ),
               );
             }
-
 
             final data = snapshot.data!;
             final now = DateTime.now();
