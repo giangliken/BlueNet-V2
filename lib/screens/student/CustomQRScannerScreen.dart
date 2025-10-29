@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:dio/dio.dart';
 import 'package:geolocator/geolocator.dart';
-
 import '../../config.dart';
-import 'AttendanceSuccessScreen.dart'; // màn điểm danh thành công
+import 'AttendanceSuccessScreen.dart';
 
 class CustomQRScannerScreen extends StatefulWidget {
   final Map<String, dynamic> userData;
@@ -47,7 +46,6 @@ class _CustomQRScannerScreenState extends State<CustomQRScannerScreen> {
     final position = await _getCurrentPosition();
     if (position == null) {
       _showMessage("Không thể lấy vị trí, hãy bật GPS và cấp quyền!");
-      // Không cần resumeCamera, chỉ cần set _isProcessing = false là scan tiếp được
       return;
     }
 
@@ -88,7 +86,6 @@ class _CustomQRScannerScreenState extends State<CustomQRScannerScreen> {
           }
         } else {
           _showDialogError(data['message'] ?? 'Điểm danh thất bại!');
-          // Chỉ cần set _isProcessing = false, camera tự scan lại
         }
       } else {
         _showDialogError("API trả về lỗi: ${res.statusCode}");
@@ -112,7 +109,6 @@ class _CustomQRScannerScreenState extends State<CustomQRScannerScreen> {
     } catch (e) {
       _showDialogError('Đã xảy ra lỗi: $e');
     }
-    // Lưu ý: _isProcessing đã được set false ở _onDetect rồi
   }
 
   Future<Position?> _getCurrentPosition() async {
@@ -167,12 +163,10 @@ class _CustomQRScannerScreenState extends State<CustomQRScannerScreen> {
       backgroundColor: Colors.black,
       body: Stack(
         children: [
-          // Camera Preview
           MobileScanner(
             controller: controller,
             onDetect: _onDetect,
           ),
-          // Top Bar: Close + Flash
           Positioned(
             top: MediaQuery.of(context).padding.top + 16,
             left: 16,
