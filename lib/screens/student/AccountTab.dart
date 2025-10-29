@@ -35,14 +35,12 @@ class _AccountTabState extends State<AccountTab> {
   Widget build(BuildContext context) {
     if (userRole == "admin") {
       return Scaffold(
-        //appBar: AppBar(title: Text("Admin Panel")),
         body: _buildAdminView(),
       );
     } else if (userRole == "Student") {
       return _buildStudentView();
     } else if (userRole == "Teacher") {
       return Scaffold(
-        //appBar: AppBar(title: Text("Teacher Dashboard")),
         body: _buildTeacherView(),
       );
     }
@@ -53,11 +51,9 @@ class _AccountTabState extends State<AccountTab> {
 
   String getAvatarUrl(String? avatarPath) {
     if (avatarPath == null || avatarPath.isEmpty) {
-      // fallback avatar mặc định nếu không có hình
       return "https://api.dicebear.com/6.x/personas/svg?seed=default";
     }
     if (avatarPath.startsWith('http')) return avatarPath;
-    // Ghép domain config của bạn vào
     return "${AppConfig.apiBaseUrl}$avatarPath";
   }
 
@@ -110,7 +106,6 @@ class _AccountTabState extends State<AccountTab> {
         _buildInfoCard("Admin Dashboard", "Quản lý hệ thống", "Chức năng dành cho quản trị viên"),
         ElevatedButton(
           onPressed: () {
-            // Chuyển đến trang quản lý người dùng
           },
           child: Text("Quản lý tài khoản"),
         ),
