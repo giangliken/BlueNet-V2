@@ -1,25 +1,25 @@
-// lib/screens/student/HomeTab.dart
 import 'package:bluenet/screens/student/LichThiTab.dart';
 import 'package:bluenet/screens/student/LopHocPhan.dart';
 import 'package:bluenet/screens/student/ThoiKhoaBieuTab.dart';
-import 'package:bluenet/screens/teacher/HienThiLopDiemDanh.dart';
+import 'package:bluenet/screens/teacher/HienThiLopGiangDay.dart';
+import 'package:bluenet/screens/teacher/LichGiangDay.dart';
 import 'package:bluenet/screens/teacher/ThongBao.dart';
+import 'package:bluenet/screens/teacher/DanhSachNhomChat.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import '../../VerifyFaceScreen.dart';
-import '../../config.dart';
-import '../teacher/BluetoothScanScreen.dart';
-import 'AttendanceCodeScreen.dart';
-import 'BluetoothAdvertiseScreen.dart';
-import 'DanhSachNhomChat.dart';
-import 'XemDiemScreen.dart';
+import 'student/VerifyFaceScreen.dart';
+import '../config.dart';
+import 'teacher/BluetoothScanScreen.dart';
+import 'student/AttendanceCodeScreen.dart';
+import 'student/BluetoothAdvertiseScreen.dart';
+import 'student/DanhSachNhomChat.dart';
+import 'student/XemDiemScreen.dart';
 
 class HomeTab extends StatelessWidget {
   final String role;
-  final Map<String, dynamic> userData; // Thêm userData vào constructor
+  final Map<String, dynamic> userData;
   HomeTab({Key? key, required this.role, required this.userData}) : super(key: key);
 
-  // ⭐ Helper: mở màn verify, trả về ticketId (null nếu fail/hủy)
   Future<String?> _getFaceTicket(BuildContext context) async {
     final result = await Navigator.push<Map<String, dynamic>?>(
       context,
@@ -118,13 +118,12 @@ class HomeTab extends StatelessWidget {
     );
   }
 
-  // Hàm trả về danh sách widget theo quyền
   List<Widget> getQuickAccessItems(BuildContext context) {
     if (role == 'Teacher') {
       return [
         buildQuickAccessItem(
-          'Điểm danh',
-          'assets/icons/checklist-minimalistic-svgrepo-com.svg',
+          'Lớp học phần',
+          'assets/icons/person-chalkboard-solid-full.svg',
               () {
             Navigator.push(
               context,
@@ -135,7 +134,7 @@ class HomeTab extends StatelessWidget {
         ),
         buildQuickAccessItem(
           'Scan quảng bá',
-          'assets/icons/checklist-minimalistic-svgrepo-com.svg',
+          'assets/icons/search-svgrepo-com.svg',
               () {
             Navigator.push(
               context,
@@ -150,6 +149,28 @@ class HomeTab extends StatelessWidget {
             Navigator.push(
               context,
               MaterialPageRoute(builder: (context) => ThongBao(userData: userData)),
+            );
+          },
+        ),
+        buildQuickAccessItem(
+          'Lịch giảng dạy',
+          'assets/icons/calendar-svgrepo-com.svg',
+              () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => LichGiangDay(userData: userData)),
+            );
+          },
+        ),
+        buildQuickAccessItem(
+          "Nhóm Chat",
+          'assets/icons/group-chat-icon.svg',
+              () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => TeacherClassListScreen(userData: userData),
+              ),
             );
           },
         ),

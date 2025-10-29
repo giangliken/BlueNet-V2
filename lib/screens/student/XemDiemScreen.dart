@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import '../../config.dart';
-import '../../models/DiemMonHocViewModel.dart';
+import '../../models/SinhVienViewModel/DiemMonHocViewModel.dart';
 
 class XemDiemScreen extends StatefulWidget {
   final String mssv;

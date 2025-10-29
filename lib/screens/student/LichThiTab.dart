@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../config.dart';
-import '../../models/LichThiViewModel.dart';
+import '../../models/SinhVienViewModel/LichThiViewModel.dart';
 import '../../services/network.dart';
 
 class LichThiTab extends StatefulWidget {

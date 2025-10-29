@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../config.dart';
-import '../../models/ThoiKhoaBieuViewModel.dart';
+import '../../models/SinhVienViewModel/ThoiKhoaBieuViewModel.dart';
 import '../../services/network.dart';
 
 class TKBTab extends StatefulWidget {

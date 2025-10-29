@@ -13,7 +13,7 @@ import 'package:http/http.dart' as http;
 import '../config.dart';
 import '../services/GoogleAuthService.dart';
 import '../services/TokenService.dart';
-import 'EnrollFaceScreen.dart';
+import 'student/EnrollFaceScreen.dart';
 import 'ForgotPasswordScreen.dart';
 
 
@@ -116,15 +116,19 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
 
-    final hasFace = await _isFaceRegistered(token);
-    if (!hasFace) {
-      context.showMessage('Tài khoản chưa có dữ liệu khuôn mặt. Vui lòng đăng ký.');
-      final done = await _openEnrollFaceScreen(token);
-      if (!done) {
-        context.showMessage('Bạn phải hoàn tất đăng ký khuôn mặt để tiếp tục.');
-        return;
+    final role = userData['role'];
+    if (role == 'Student'){
+      final hasFace = await _isFaceRegistered(token);
+      if (!hasFace) {
+        context.showMessage('Tài khoản chưa có dữ liệu khuôn mặt. Vui lòng đăng ký.');
+        final done = await _openEnrollFaceScreen(token);
+        if (!done) {
+          context.showMessage('Bạn phải hoàn tất đăng ký khuôn mặt để tiếp tục.');
+          return;
+        }
       }
     }
+
     context.showMessage("Đăng nhập thành công!",isSuccess: true);
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (context) => T(userData: userData)),

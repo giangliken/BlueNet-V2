@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'TrangChuTab.dart';
+import '../TrangChuTab.dart';
+import '../teacher/LichGiangDay.dart';
 import 'ThoiKhoaBieuTab.dart';
 import 'package:bluenet/screens/AccountTab.dart';
 import 'package:bluenet/screens/student/ThongBaoTab.dart';
@@ -27,7 +28,7 @@ class _TState extends State<T> {
     if (role == 'Teacher') {
       _screens = [
         HomeTab(role: role, userData: widget.userData,),
-        //LichGiangDay(userData: widget.userData),
+        LichGiangDay(userData: widget.userData),
         AccountTab(
           userData: widget.userData,
           onGoAccountTab: onGoAccountTab,
@@ -35,11 +36,10 @@ class _TState extends State<T> {
       ];
       _navItems = const [
         BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Trang chủ'),
-        //BottomNavigationBarItem(icon: Icon(Icons.calendar_today), label: 'Lịch giảng dạy'),
+        BottomNavigationBarItem(icon: Icon(Icons.calendar_today), label: 'Lịch giảng dạy'),
         BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Tài khoản'),
       ];
     } else {
-      // Dành cho sinh viên
       _screens = [
         HomeTab(role: role,userData: widget.userData,),
         TKBTab(userData: widget.userData,),
@@ -65,7 +65,6 @@ class _TState extends State<T> {
     });
   }
 
-  // Chuyển về tab Account
   void onGoAccountTab() {
     setState(() {
       _currentIndex = (role == 'Admin') ? 2 : 3;
@@ -82,10 +81,10 @@ class _TState extends State<T> {
         onTap: (index) => setState(() => _currentIndex = index),
         items: _navItems,
 
-        selectedItemColor: Colors.blue,  // Màu biểu tượng khi được chọn
-        unselectedItemColor: Colors.grey,  // Màu biểu tượng khi chưa chọn
-        backgroundColor: Colors.white, // Màu nền của thanh điều hướng
-        type: BottomNavigationBarType.fixed, // Đảm bảo các biểu tượng hiển thị rõ ràng
+        selectedItemColor: Colors.blue,
+        unselectedItemColor: Colors.grey,
+        backgroundColor: Colors.white,
+        type: BottomNavigationBarType.fixed,
 
       ),
     );

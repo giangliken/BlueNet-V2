@@ -1,27 +1,31 @@
 import 'dart:async';
+import 'package:dio/dio.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:intl/intl.dart';
+import '../../config.dart';
 import '../../services/BluetoothService.dart';
-import 'TaoBuoiDiemDanh.dart';
+import '../../services/network.dart';
 
 class Diemdanh extends StatelessWidget {
   final String sessionID;
+  final Map<String, dynamic> userData;
 
-  Diemdanh({required this.sessionID});
+  Diemdanh({required this.sessionID, required this.userData});
 
   @override
   Widget build(BuildContext context) {
-    return AttendanceScreen(sessionID: sessionID);
+    return AttendanceScreen(sessionID: sessionID, userData: userData);
   }
 }
 
 
 class AttendanceScreen extends StatefulWidget {
   final String sessionID;
+  final Map<String, dynamic> userData;
 
-  AttendanceScreen({required this.sessionID});
+  AttendanceScreen({required this.sessionID, required this.userData});
 
   @override
   _AttendanceScreenState createState() => _AttendanceScreenState();
@@ -205,8 +209,13 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
             print("🎯 Phát hiện sinh viên: ${entry['studentName']} (${entry['studentId']})");
 
             // Cập nhật ngay khi quét được thiết bị phù hợp
-            _updateAttendance(entry['sessionId'], entry['studentId'], "Có mặt");
-
+            // _updateAttendance(entry['sessionId'], entry['studentId'], "Có mặt");
+            _updateAttendanceViaApi(
+              sessionId: entry['sessionId'],
+              mssv: entry['studentId'],
+              statusLabel: "Có mặt",
+              source: "BLE",
+            );
             hasUpdated = true;
           }
 
@@ -293,6 +302,54 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
     }
   }
 
+  Future<void> _updateAttendanceViaApi({
+    required String sessionId,     // numeric string
+    required String mssv,          // chính là entry['studentId']
+    required String statusLabel,   // "Có mặt" | "Đi trễ" | "Vắng" | "Vắng có phép"
+    String source = "BLE",         // hoặc "Manual"
+  }) async {
+    final token = (widget.userData['accessToken'] ?? '').toString();
+    try {
+      final res = await dio.post(
+        '${AppConfig.apiBaseUrl}/api/diemdanh/capnhattrangthai',
+        data: {
+          "DiemDanhId": int.parse(sessionId),
+          "MSSV": mssv,
+          "TrangThaiText": statusLabel,
+          "Source": source,
+        },
+        options: Options(
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
+          },
+          sendTimeout: const Duration(seconds: 10),
+          receiveTimeout: const Duration(seconds: 10),
+        ),
+      );
+
+      if (res.statusCode == 200) {
+        // Optimistic update (tùy thích): UI phản xạ ngay trong khi đợi listener Firebase
+        setState(() {
+          final e = _attendanceData[mssv];
+          if (e is Map) {
+            e['status'] = statusLabel;
+            e['timeCheckedIn'] = ["Có mặt", "Đi trễ"].contains(statusLabel)
+                ? DateFormat('HH:mm').format(DateTime.now())
+                : "Chưa điểm danh";
+          }
+        });
+        print('✅ API ok – backend đã push Firebase, listener sẽ đồng bộ.');
+      } else {
+        print('⚠️ API trả mã ${res.statusCode}');
+      }
+    } on DioException catch (e) {
+      print('❌ API error: ${e.message}');
+      // Fallback (nếu muốn): đẩy tạm Firebase local để không miss
+      // await _updateAttendanceFirebase(sessionId, mssv, statusLabel);
+    }
+  }
+
 
 // Hàm đếm ngược
   void _startTimer() {
@@ -339,10 +396,10 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
       case "Có mặt":
         bgColor = Colors.green;
         break;
-      case "Vắng":
+      case "Vắng mặt":
         bgColor = Colors.red;
         break;
-      case "Vắng có phép":
+      case "Có phép":
         bgColor = Colors.blueGrey;
         break;
       case "Đi trễ":
@@ -385,7 +442,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
       if (_showPresent && (status == "Có mặt" || status == "Đi trễ")) {
         matchesStatus = true;
       }
-      if (_showAbsent && (status == "Vắng" || status == "Vắng có phép" || status == "Chưa điểm danh")) {
+      if (_showAbsent && (status == "Vắng mặt" || status == "Có phép" || status == "Chưa điểm danh")) {
         matchesStatus = true;
       }
 
@@ -634,9 +691,9 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                   switch (status) {
                     case 'Có mặt':
                       return Colors.green;
-                    case 'Vắng':
+                    case 'Vắng mặt':
                       return Colors.red;
-                    case 'Vắng có phép':
+                    case 'Có phép':
                       return Colors.orange;
                     case 'Đi trễ':
                       return Colors.blue;
@@ -671,7 +728,6 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                                 : Colors.green)
                             : null,
                       ),
-                      // ✅ Trạng thái chi tiết
                       Padding(
                         padding: const EdgeInsets.only(bottom: 8.0),
                         child: Row(
@@ -679,28 +735,67 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                           children: [
                             GestureDetector(
                               onTap: () {
-                                _updateAttendance(entry['sessionId'], entry['studentId'], "Có mặt");
+                                _updateAttendanceViaApi(
+                                  sessionId: entry['sessionId'],
+                                  mssv: entry['studentId'],
+                                  statusLabel: "Có mặt",
+                                  source: "Manual",
+                                );
                               },
                               child: _buildStatusTag("Có mặt", entry['status']),
                             ),
                             GestureDetector(
                               onTap: () {
-                                _updateAttendance(entry['sessionId'], entry['studentId'], "Đi trễ");
+                                _updateAttendanceViaApi(
+                                  sessionId: entry['sessionId'],
+                                  mssv: entry['studentId'],
+                                  statusLabel: "Đi trễ",
+                                  source: "Manual",
+                                );
                               },
                               child: _buildStatusTag("Đi trễ", entry['status']),
                             ),
                             GestureDetector(
                               onTap: () {
-                                _updateAttendance(entry['sessionId'], entry['studentId'], "Vắng");
+                                _updateAttendanceViaApi(
+                                  sessionId: entry['sessionId'],
+                                  mssv: entry['studentId'],
+                                  statusLabel: "Vắng mặt",
+                                  source: "Manual",
+                                );
                               },
-                              child: _buildStatusTag("Vắng", entry['status']),
+                              child: _buildStatusTag("Vắng mặt", entry['status']),
                             ),
                             GestureDetector(
                               onTap: () {
-                                _updateAttendance(entry['sessionId'], entry['studentId'], "Vắng có phép");
+                                _updateAttendanceViaApi(
+                                  sessionId: entry['sessionId'],
+                                  mssv: entry['studentId'],
+                                  statusLabel: "Có phép",
+                                  source: "Manual",
+                                );
                               },
-                              child: _buildStatusTag("Vắng có phép", entry['status']),
+                              child: _buildStatusTag("Có phép", entry['status']),
                             ),
+
+                            // GestureDetector(
+                            //   onTap: () {
+                            //     _updateAttendance(entry['sessionId'], entry['studentId'], "Đi trễ");
+                            //   },
+                            //   child: _buildStatusTag("Đi trễ", entry['status']),
+                            // ),
+                            // GestureDetector(
+                            //   onTap: () {
+                            //     _updateAttendance(entry['sessionId'], entry['studentId'], "Vắng");
+                            //   },
+                            //   child: _buildStatusTag("Vắng", entry['status']),
+                            // ),
+                            // GestureDetector(
+                            //   onTap: () {
+                            //     _updateAttendance(entry['sessionId'], entry['studentId'], "Vắng có phép");
+                            //   },
+                            //   child: _buildStatusTag("Vắng có phép", entry['status']),
+                            // ),
                           ],
                         ),
                       ),
