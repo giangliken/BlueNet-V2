@@ -6,6 +6,7 @@ import '../../config.dart';
 import '../../models/GiangVienViewModel/LopHocPhanGVViewModel.dart';
 import '../../services/network.dart';
 import 'DiemDanh.dart';
+import 'ThongBao.dart';
 
 class DanhSachBuoiDiemDanhGV extends StatefulWidget {
   final Map<String, dynamic> userData;
@@ -166,9 +167,19 @@ class _DanhSachBuoiDiemDanhGVState extends State<DanhSachBuoiDiemDanhGV> {
         elevation: 0,
         actions: [
           IconButton(
-            icon: const Icon(Icons.add_circle_outline, color: Colors.blue),
-            tooltip: 'Tạo buổi điểm danh',
-            onPressed: _createSession,
+            tooltip: 'Gửi thông báo lớp này',
+            icon: const Icon(Icons.campaign_outlined, color: Colors.black),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => ThongBao(
+                    userData: widget.userData,
+                    defaultMaLopHocPhan: widget.maLopHocPhan, // ✅ preselect lớp
+                  ),
+                ),
+              );
+            },
           ),
         ],
       ),
