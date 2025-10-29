@@ -25,6 +25,7 @@ class _LopHocPhanScreenState extends State<LopHocPhanScreen> {
     _futureLopHocPhan = fetchLopHocPhan(mssv, token);
   }
 
+  //Hàm lấy danh sách các lớp học phần của sinh viên
   Future<List<HocKy>> fetchLopHocPhan(String mssv, String token) async {
     try {
       final url = '${AppConfig.apiBaseUrl}/api/lophocphansinhvien/$mssv';

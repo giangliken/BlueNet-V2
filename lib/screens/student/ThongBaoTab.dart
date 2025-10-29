@@ -21,7 +21,7 @@ class _ThongBaoScreenState extends State<ThongBaoScreen> {
   List<Map<String, dynamic>> thongBaoList = [];
   bool isLoading = true;
 
-  // ====== Luật phân loại quan trọng / ít quan trọng ======
+  // Phân loại thông báo theo quan trọng / ít quan trọng
   static const Set<String> _IMPORTANT_TYPES = {
     'giangvien', 'nhacnho', 'canhbao','lophocphan'
   };
@@ -101,15 +101,12 @@ class _ThongBaoScreenState extends State<ThongBaoScreen> {
         return;
       }
 
-      // 1) đọc cache trước để hiện ngay
       await _loadCache();
 
       _notiRef = FirebaseDatabase.instance.ref('notifications/$userId');
 
-      // 2) load hiện có 1 lần (an toàn kiểu)
       await _reloadFromServer();
 
-      // 3) nghe item mới, chống trùng bằng _seenKeys
       _subAdded = _notiRef.onChildAdded.listen((event) {
         try {
           final key = event.snapshot.key;
@@ -136,7 +133,6 @@ class _ThongBaoScreenState extends State<ThongBaoScreen> {
           _saveCache();
         } catch (_) {/* nuốt lỗi để không văng app */}
       }, onError: (e, st) {
-        // tránh văng app nếu stream throw
       });
     } catch (e) {
       if (!mounted) return;
@@ -199,9 +195,7 @@ class _ThongBaoScreenState extends State<ThongBaoScreen> {
           if (!mounted) return;
           setState(() {
             thongBaoList = list;
-            // vẫn để isLoading=true cho tới khi xong get() server
           });
-          // seed _seenKeys để khỏi add trùng khi onChildAdded bắn lại
           _seenKeys.clear();
           for (final m in list) {
             final k = m['_key']?.toString();
@@ -232,7 +226,6 @@ class _ThongBaoScreenState extends State<ThongBaoScreen> {
     }
   }
 
-  // ====== Time format: relative <= 3 ngày, else full ======
   DateTime? _parseToDate(dynamic time) {
     try {
       if (time == null) return null;

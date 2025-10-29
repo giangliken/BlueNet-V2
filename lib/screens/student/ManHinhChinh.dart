@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'TrangChuTab.dart';
 import 'ThoiKhoaBieuTab.dart';
-import 'package:bluenet/screens/student/AccountTab.dart';
+import 'package:bluenet/screens/AccountTab.dart';
 import 'package:bluenet/screens/student/ThongBaoTab.dart';
-import 'package:bluenet/screens/teacher/LichGiangDay.dart';
 
 class T extends StatefulWidget {
   final Map<String, dynamic> userData;
@@ -23,7 +22,7 @@ class _TState extends State<T> {
   @override
   void initState() {
     super.initState();
-    role = widget.userData['role'] ?? 'Unknown'; // Nếu không có vai trò thì mặc định không có quyền
+    role = widget.userData['role'] ?? 'Unknown';
 
     if (role == 'Teacher') {
       _screens = [
@@ -31,7 +30,7 @@ class _TState extends State<T> {
         //LichGiangDay(userData: widget.userData),
         AccountTab(
           userData: widget.userData,
-          onGoAccountTab: onGoAccountTab, // Đảm bảo callback chính xác
+          onGoAccountTab: onGoAccountTab,
         ),
       ];
       _navItems = const [
@@ -47,7 +46,7 @@ class _TState extends State<T> {
         ThongBaoScreen(userData: widget.userData,),
         AccountTab(
           userData: widget.userData,
-          onGoAccountTab: onGoAccountTab, // Đảm bảo callback chính xác
+          onGoAccountTab: onGoAccountTab,
         ),
       ];
       _navItems = const [
@@ -69,7 +68,7 @@ class _TState extends State<T> {
   // Chuyển về tab Account
   void onGoAccountTab() {
     setState(() {
-      _currentIndex = (role == 'Admin') ? 2 : 3; // Điều chỉnh cho phù hợp với vai trò
+      _currentIndex = (role == 'Admin') ? 2 : 3;
     });
   }
 
@@ -81,7 +80,7 @@ class _TState extends State<T> {
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentIndex,
         onTap: (index) => setState(() => _currentIndex = index),
-        items: _navItems, // Load danh sách item theo vai trò
+        items: _navItems,
 
         selectedItemColor: Colors.blue,  // Màu biểu tượng khi được chọn
         unselectedItemColor: Colors.grey,  // Màu biểu tượng khi chưa chọn

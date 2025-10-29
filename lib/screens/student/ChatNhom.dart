@@ -36,12 +36,9 @@ class _ClassChatPageState extends State<ClassChatPage> {
     super.initState();
     _ref = FirebaseDatabase.instance.ref('chats/${widget.maLopHocPhan}/messages');
 
-    // reverse:true => đáy chat ~= offset 0
     _scroll.addListener(() {
       if (!_scroll.hasClients) return;
-      _atBottom = _scroll.offset <= 60; // gần đáy thì coi như đang ở đáy
-      // gọi setState nhẹ để toggle nút "xuống cuối"
-      // tránh spam: chỉ khi thay đổi trạng thái
+      _atBottom = _scroll.offset <= 60;
     });
 
     final payload = _parseJwt(widget.accessToken);
@@ -154,7 +151,6 @@ class _ClassChatPageState extends State<ClassChatPage> {
                       ..sort((a, b) {
                         final ca = (a['createdAt'] ?? 0) as num;
                         final cb = (b['createdAt'] ?? 0) as num;
-                        // DESC: mới -> cũ (kết hợp reverse:true để luôn ở đáy mà không animate dài)
                         return cb.compareTo(ca);
                       });
 
@@ -171,7 +167,6 @@ class _ClassChatPageState extends State<ClassChatPage> {
                         final hh = dt.hour.toString().padLeft(2, '0');
                         final mm = dt.minute.toString().padLeft(2, '0');
 
-                        // === chỉ đổi màu ===
                         final bubbleColor = mine ? const Color(0xFF2F80FF) : Colors.grey.shade200;
                         final textColor   = mine ? Colors.white : Colors.black87;
                         final metaColor   = mine ? Colors.white.withOpacity(0.85) : Colors.black54;
@@ -204,12 +199,12 @@ class _ClassChatPageState extends State<ClassChatPage> {
                                 ],
                                 Text(
                                   (m['content'] ?? '').toString(),
-                                  style: TextStyle(color: textColor), // đổi màu chữ
+                                  style: TextStyle(color: textColor),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
                                   '$hh:$mm',
-                                  style: TextStyle(color: metaColor, fontSize: 12), // đổi màu meta
+                                  style: TextStyle(color: metaColor, fontSize: 12),
                                 ),
                               ],
                             ),
@@ -248,12 +243,11 @@ class _ClassChatPageState extends State<ClassChatPage> {
             ],
           ),
 
-          // Nút “xuống cuối” khi người dùng đang xem tin cũ
           Positioned(
             right: 12,
             bottom: 72,
             child: AnimatedBuilder(
-              animation: _scroll, // ScrollController là Listenable -> dùng AnimatedBuilder
+              animation: _scroll,
               builder: (_, __) {
                 final show = _scroll.hasClients ? _scroll.offset > 60 : false;
                 if (!show) return const SizedBox.shrink();

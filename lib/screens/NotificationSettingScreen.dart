@@ -25,7 +25,6 @@ class _NotificationSettingScreenState extends State<NotificationSettingScreen> {
 
           padding: const EdgeInsets.all(16),
           children: [
-            // Dòng 1: Cho phép nhận thông báo
             SwitchListTile(
               title: Text('Cho phép nhận thông báo'),
               value: isNotificationEnabled,
@@ -38,7 +37,6 @@ class _NotificationSettingScreenState extends State<NotificationSettingScreen> {
 
             const SizedBox(height: 16),
 
-            // Dòng 2: Loại thông báo muốn nhận
             Text(
               'Loại thông báo muốn nhận:',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
@@ -46,7 +44,6 @@ class _NotificationSettingScreenState extends State<NotificationSettingScreen> {
 
             const SizedBox(height: 8),
 
-            // Dòng 3: Tin tức
             CheckboxListTile(
               title: Text('Tin tức'),
               value: receiveNews,
@@ -59,7 +56,6 @@ class _NotificationSettingScreenState extends State<NotificationSettingScreen> {
                   : null,
             ),
 
-            // Dòng 4: Văn bản
             CheckboxListTile(
               title: Text('Văn bản'),
               value: receiveDocuments,
