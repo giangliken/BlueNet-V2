@@ -1,7 +1,7 @@
-import 'package:bluenet/screens/student/CaiDatTab.dart';
+import 'package:bluenet/screens/CaiDatTab.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import '../../config.dart';
+import '../config.dart';
 
 class AccountTab extends StatefulWidget {
   final Map<String, dynamic> userData;
