@@ -28,6 +28,7 @@ class _XemDiemScreenState extends State<XemDiemScreen> with SingleTickerProvider
     _tabController = TabController(length: 2, vsync: this);
   }
 
+  //Hàm lấy dữ liệu về điểm của sinh viên
   Future<DiemSinhVienResponse> fetchDiemSinhVien(String mssv, String token) async {
     final dio = Dio();
     final response = await dio.get(
@@ -113,16 +114,22 @@ class _XemDiemScreenState extends State<XemDiemScreen> with SingleTickerProvider
                           ),
                           const SizedBox(height: 16),
                           const Text(
-                            'Không thể tải dữ liệu điểm',
+                            'Bạn chưa có dữ liệu về điểm',
                             style: TextStyle(fontSize: 16, color: Colors.black),
                             textAlign: TextAlign.center,
                           ),
                           const SizedBox(height: 4),
-                          Text(
-                            '${snapshot.error}',
-                            style: const TextStyle(fontSize: 12, color: Colors.redAccent),
+                          const Text(
+                            'Hãy thường xuyên vào kiểm tra nhé',
+                            style: TextStyle(fontSize: 14, color: Colors.black),
                             textAlign: TextAlign.center,
                           ),
+                          // const SizedBox(height: 4),
+                          // Text(
+                          //   '${snapshot.error}',
+                          //   style: const TextStyle(fontSize: 12, color: Colors.redAccent),
+                          //   textAlign: TextAlign.center,
+                          // ),
                         ],
                       ),
                     );
@@ -178,12 +185,11 @@ class _XemDiemScreenState extends State<XemDiemScreen> with SingleTickerProvider
                                       horizontalInside: BorderSide(color: Colors.grey),
                                     ),
                                     children: [
-                                      // Header
                                       const TableRow(
                                         children: [
                                           SizedBox(),
                                           Center(child: Text("TC", style: TextStyle(fontWeight: FontWeight.bold))),
-                                          Center(child: Text("KT", style: TextStyle(fontWeight: FontWeight.bold))), // <-- NEW!
+                                          Center(child: Text("KT", style: TextStyle(fontWeight: FontWeight.bold))),
                                           Center(child: Text("Điểm thi", style: TextStyle(fontWeight: FontWeight.bold))),
                                           Center(child: Text("Hệ 10", style: TextStyle(fontWeight: FontWeight.bold))),
                                           Center(child: Text("Hệ 4", style: TextStyle(fontWeight: FontWeight.bold))),
@@ -202,8 +208,8 @@ class _XemDiemScreenState extends State<XemDiemScreen> with SingleTickerProvider
                                               ),
                                             ),
                                             Center(child: Text('${d.soTinChi}')),
-                                            Center(child: Text('${d.diemChuyenCan}')), // <-- Điểm chuyên cần
-                                            Center(child: Text('${d.diemCuoiKy}')),    // <-- Điểm thi
+                                            Center(child: Text('${d.diemChuyenCan}')), // Điểm chuyên cần
+                                            Center(child: Text('${d.diemCuoiKy}')),    // Điểm thi
                                             Center(child: Text('${d.diemTongKet}')),  // Hệ 10
                                             Center(child: Text('${d.diemHe4}')),      // Hệ 4
                                             Center(child: Text('${d.diemChu}')),      // Điểm chữ
@@ -247,7 +253,6 @@ class _XemDiemScreenState extends State<XemDiemScreen> with SingleTickerProvider
                           ),
                         ),
                       ),
-                      // TAB 2: Tất cả học kỳ
                       Container(
                         color: Colors.white,
                         child: ListView.builder(

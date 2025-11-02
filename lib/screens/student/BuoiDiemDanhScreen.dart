@@ -30,10 +30,9 @@ class _BuoiDiemDanhScreenState extends State<BuoiDiemDanhScreen> with SingleTick
   late Future<List<DiemDanh>> _futureDiemDanh;
   late TabController _tabController;
 
-  // ====== Thông báo (cache-only) ======
-  late Future<List<Map<String, dynamic>>> _futureThongBao; // đọc từ SharedPreferences
-  bool _showAllThongBao = false; // show 10 trước, bấm xem tất cả để mở rộng
-  String? _userId; // key để đọc cache noti_cache_<userId>
+  late Future<List<Map<String, dynamic>>> _futureThongBao;
+  bool _showAllThongBao = false;
+  String? _userId;
 
   @override
   void initState() {
@@ -44,12 +43,11 @@ class _BuoiDiemDanhScreenState extends State<BuoiDiemDanhScreen> with SingleTick
     final token = widget.userData['accessToken'] ?? widget.userData['token'] ?? widget.userData['access_token'] ?? '';
     _futureDiemDanh = fetchDiemDanhData(mssv, token, widget.lopHocPhanId);
 
-    // chuẩn bị userId để đọc cache noti
     _userId = _extractUserIdFromUserData(widget.userData);
-    _futureThongBao = _loadThongBaoCacheFiltered(); // đọc cache + filter theo maLopHocPhan
+    _futureThongBao = _loadThongBaoCacheFiltered();
   }
 
-  // ====== API điểm danh ======
+  //Hàm lấy danh sách các buổi điểm danh sinh viên
   Future<List<DiemDanh>> fetchDiemDanhData(String mssv, String token, int lopHocPhanId) async {
     final url = '${AppConfig.apiBaseUrl}/api/lophocphansinhvien/$mssv/lop/$lopHocPhanId/diemdanh';
 
@@ -73,17 +71,14 @@ class _BuoiDiemDanhScreenState extends State<BuoiDiemDanhScreen> with SingleTick
     }
   }
 
-  // ====== Helpers (thời gian) ======
+  //Hàm chuẩn hóa
   String formatVNDateTime(DateTime dt) => DateFormat('HH:mm dd/MM/yyyy').format(dt);
   String formatVNDate(DateTime dt) => DateFormat('dd/MM/yyyy').format(dt);
 
-  // ====== Helpers (thông báo cache-only) ======
   String? _extractUserIdFromUserData(Map<String, dynamic> user) {
-    // ưu tiên userId có sẵn
     final u = user['userId'];
     if (u != null && u.toString().isNotEmpty) return u.toString();
 
-    // fallback: parse từ accessToken JWT
     final token = (user['accessToken'] ?? user['token'] ?? user['access_token'] ?? '').toString();
     if (token.isEmpty) return null;
     try {
@@ -105,7 +100,7 @@ class _BuoiDiemDanhScreenState extends State<BuoiDiemDanhScreen> with SingleTick
     try {
       if (time == null) return null;
       if (time is int) {
-        final ms = time < 1000000000000 ? time * 1000 : time; // seconds -> ms
+        final ms = time < 1000000000000 ? time * 1000 : time;
         return DateTime.fromMillisecondsSinceEpoch(ms).toLocal();
       }
       if (time is String) {
@@ -153,13 +148,11 @@ class _BuoiDiemDanhScreenState extends State<BuoiDiemDanhScreen> with SingleTick
       final decoded = jsonDecode(s);
       if (decoded is! List) return [];
 
-      // chuẩn hoá list<Map> + filter theo đúng mã lớp học phần hiện tại
       final list = decoded
           .map<Map<String, dynamic>>((e) => Map<String, dynamic>.from(e as Map))
           .where((m) => (m['maLopHocPhan'] ?? '') == widget.maLopHocPhan)
           .toList();
 
-      // sort time desc
       list.sort((a, b) {
         final adt = _parseToDate(a['time']) ?? DateTime.fromMillisecondsSinceEpoch(0);
         final bdt = _parseToDate(b['time']) ?? DateTime.fromMillisecondsSinceEpoch(0);
@@ -172,8 +165,8 @@ class _BuoiDiemDanhScreenState extends State<BuoiDiemDanhScreen> with SingleTick
     }
   }
 
+  //Hàm làm mới thông báo
   Future<void> _refreshThongBao() async {
-    // cache-only: chỉ đọc lại cache
     setState(() {
       _futureThongBao = _loadThongBaoCacheFiltered();
     });
@@ -251,7 +244,6 @@ class _BuoiDiemDanhScreenState extends State<BuoiDiemDanhScreen> with SingleTick
     );
   }
 
-  // ====== UI ======
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -337,10 +329,15 @@ class _BuoiDiemDanhScreenState extends State<BuoiDiemDanhScreen> with SingleTick
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${snapshot.error}',
-                  style: const TextStyle(fontSize: 12, color: Colors.redAccent),
+                  'Giảng viên chưa tạo buổi điểm danh nào',
+                  style: TextStyle(fontSize: 14, color: Colors.black),
                   textAlign: TextAlign.center,
-                ),
+                )
+                // Text(
+                //   '${snapshot.error}',
+                //   style: const TextStyle(fontSize: 12, color: Colors.redAccent),
+                //   textAlign: TextAlign.center,
+                // ),
               ],
             ),
           );
@@ -475,7 +472,6 @@ class _BuoiDiemDanhScreenState extends State<BuoiDiemDanhScreen> with SingleTick
     );
   }
 
-  // ====== Tab: Thông báo (cache-only, đúng mã LHP) ======
   Widget _buildThongBaoTab() {
     return FutureBuilder<List<Map<String, dynamic>>>(
       future: _futureThongBao,

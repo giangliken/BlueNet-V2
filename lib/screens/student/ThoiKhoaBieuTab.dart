@@ -26,13 +26,10 @@ class _TKBTabState extends State<TKBTab> {
     _currentMonday = _getMonday(DateTime.now());
   }
 
-
-
   DateTime _getMonday(DateTime date) {
     final monday = date.subtract(Duration(days: date.weekday - 1));
     return DateTime(monday.year, monday.month, monday.day); // reset về 00:00:00
   }
-
 
   DateTime _getSunday(DateTime monday) {
     final sunday = monday.add(const Duration(days: 6));
@@ -55,21 +52,15 @@ class _TKBTabState extends State<TKBTab> {
     }
   }
 
-  Future<void> _reloadTKB() async {
-    setState(() {});
-  }
-
-
+  //Hàm lấy thời khóa biểu của sinh viên
   Future<List<ThoiKhoaBieuViewModel>> fetchTKB(String mssv) async {
     try {
       final response = await dio.get(
         '${AppConfig.apiBaseUrl}/api/thoikhoabieusinhvien/$mssv',
         options: Options(
           headers: {'Content-Type': 'application/json'},
-          // Timeout tổng cộng 10s (10000 ms)
           sendTimeout: Duration(seconds: 10),
           receiveTimeout: Duration(seconds: 10),
-          // connectTimeout cũ bị deprecated, nên dùng Duration như này nha
         ),
       );
 
@@ -96,11 +87,11 @@ class _TKBTabState extends State<TKBTab> {
     }
   }
 
-
-
+  //Hàm chuẩn hóa ngày tháng
   String _fmtDate(DateTime date) {
     return "${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}";
   }
+
 
   Map<int, List<ThoiKhoaBieuViewModel>> groupByThu(List<ThoiKhoaBieuViewModel> list) {
     final map = <int, List<ThoiKhoaBieuViewModel>>{};
@@ -111,7 +102,7 @@ class _TKBTabState extends State<TKBTab> {
   }
 
 
-  // Convert giờ sang tiết (theo chuẩn bạn gửi)
+  // Hàm chuyển đổi thời gian sang tiết học
   int toTiet(String gio) {
     if (gio.isEmpty) return 0;
     final parts = gio.split(":");
@@ -149,7 +140,6 @@ class _TKBTabState extends State<TKBTab> {
   @override
   Widget build(BuildContext context) {
     String mssv = widget.userData['mssv'] ?? '';
-    final accessToken = widget.userData['accessToken'] ?? '';
     final mondayStr = DateFormat('dd/MM/yyyy').format(_currentMonday);
     final sundayStr = DateFormat('dd/MM/yyyy').format(_getSunday(_currentMonday));
 
@@ -165,7 +155,7 @@ class _TKBTabState extends State<TKBTab> {
       ),
       body: RefreshIndicator(
         onRefresh: () async {
-          setState(() {}); // Gọi lại để reload future
+          setState(() {});
         },
         child: FutureBuilder<List<ThoiKhoaBieuViewModel>>(
           future: fetchTKB(mssv),
@@ -186,7 +176,6 @@ class _TKBTabState extends State<TKBTab> {
               return const Center(child: Text("Không có thời khoá biểu."));
             }
 
-            // --- Update min/max week lần đầu tiên khi có data ---
             _initMinMaxMondayIfNeeded(snapshot.data!);
 
             // Filter chỉ hiển thị các lịch thuộc tuần đang chọn
@@ -201,11 +190,6 @@ class _TKBTabState extends State<TKBTab> {
             for (var lop in filteredData) {
               print("  ${lop.tenMonHoc}, ngày: ${lop.ngayHoc}");
             }
-
-            // print("Tuần đang xem: $currentMonday - $currentSunday");
-            // for (var lop in snapshot.data!) {
-            //   print("Buổi học: ${lop.tenMonHoc}, ngày: ${lop.ngayHoc}");
-            // }
 
             if (filteredData.isEmpty) {
               return Column(
@@ -242,7 +226,6 @@ class _TKBTabState extends State<TKBTab> {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Thêm Divider vào đầu, nhưng không thêm ở phần tử đầu tiên (index == 0)
                           if (index != 0)
                             const Divider(height: 18, thickness: 1, color: Color(0xFFE0E0E0)),
                           Padding(

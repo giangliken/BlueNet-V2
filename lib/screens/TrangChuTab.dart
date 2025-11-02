@@ -4,6 +4,7 @@ import 'package:bluenet/screens/student/ThoiKhoaBieuTab.dart';
 import 'package:bluenet/screens/teacher/HienThiLopGiangDay.dart';
 import 'package:bluenet/screens/teacher/LichGiangDay.dart';
 import 'package:bluenet/screens/teacher/ThongBao.dart';
+import 'package:bluenet/screens/teacher/DanhSachNhomChat.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'student/VerifyFaceScreen.dart';
@@ -168,7 +169,7 @@ class HomeTab extends StatelessWidget {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (_) => GroupChatListScreen(userData: userData),
+                builder: (_) => TeacherClassListScreen(userData: userData),
               ),
             );
           },

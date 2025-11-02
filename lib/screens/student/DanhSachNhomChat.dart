@@ -25,6 +25,7 @@ class _GroupChatListScreenState extends State<GroupChatListScreen> {
     _futureMonHoc = _fetchMonHocFlatted(mssv, token);
   }
 
+  //Hàm lấy danh sách các lớp học phần của sinh viên
   Future<List<MonHoc>> _fetchMonHocFlatted(String mssv, String token) async {
     final url = '${AppConfig.apiBaseUrl}/api/lophocphansinhvien/$mssv';
     final res = await dio.get(
@@ -38,8 +39,7 @@ class _GroupChatListScreenState extends State<GroupChatListScreen> {
     if (res.statusCode != 200) {
       throw Exception('Lỗi API: ${res.statusCode}');
     }
-    final parsed = LopHocPhanResponse.fromJson(res.data); // bạn đã có model này
-    // Gộp tất cả MonHoc của các học kỳ, bỏ những lớp thiếu mã LHP
+    final parsed = LopHocPhanResponse.fromJson(res.data);
     final all = <MonHoc>[];
     for (final hk in parsed.data) {
       for (final m in hk.danhSachMon) {

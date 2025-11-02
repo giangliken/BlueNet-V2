@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../ChangePasswordScreen.dart';
-import '../NotificationSettingScreen.dart';
+import 'ChangePasswordScreen.dart';
+import 'NotificationSettingScreen.dart';
 
-import 'ManHinhChinh.dart';
+import 'student/ManHinhChinh.dart';
 
 class SettingTab extends StatelessWidget {
   final Map<String, dynamic> userData;
@@ -38,10 +38,10 @@ class SettingTab extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(16.0),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start, // Căn trái toàn bộ
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SizedBox(
-                width: double.infinity, // Rộng bằng màn hình
+                width: double.infinity,
                 child: ElevatedButton.icon(
                   onPressed: () {
                     Navigator.push(
@@ -55,17 +55,15 @@ class SettingTab extends StatelessWidget {
                     style: TextStyle(fontSize: 14, color: Colors.black),
                   ),
                   style: ElevatedButton.styleFrom(
-                    alignment: Alignment.centerLeft, // Căn trái nội dung
-                    padding: EdgeInsets.symmetric(horizontal: 12), // Tạo khoảng cách mép trái
-                    backgroundColor: Colors.transparent, // Nền trong suốt
-                    shadowColor: Colors.transparent, // Xóa bóng
-                    elevation: 0, // Xóa hiệu ứng nổi
-                    side: BorderSide(color: Colors.grey.shade300, width: 1), // Viền nhẹ màu xám
+                    alignment: Alignment.centerLeft,
+                    padding: EdgeInsets.symmetric(horizontal: 12),
+                    backgroundColor: Colors.transparent,
+                    shadowColor: Colors.transparent,
+                    elevation: 0,
+                    side: BorderSide(color: Colors.grey.shade300, width: 1),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10), // Bo góc nhẹ
+                      borderRadius: BorderRadius.circular(10),
                     ),
-                    //
-                    //
                   )
                 ),
               ),
