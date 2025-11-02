@@ -58,7 +58,26 @@ class _LichGiangDayState extends State<LichGiangDay> {
   void _nextDay() {
     setState(() => _selectedDate = _selectedDate.add(const Duration(days: 1)));
   }
-
+  String getThuLabel(int weekday) {
+    switch (weekday) {
+      case 1:
+        return "Thứ 2";
+      case 2:
+        return "Thứ 3";
+      case 3:
+        return "Thứ 4";
+      case 4:
+        return "Thứ 5";
+      case 5:
+        return "Thứ 6";
+      case 6:
+        return "Thứ 7";
+      case 7:
+        return "Chủ nhật";
+      default:
+        return "Không rõ";
+    }
+  }
   Future<List<LichGiangDayViewModel>> fetchLichGiangDay(String maGV) async {
     try {
       final response = await dio.get(
@@ -314,7 +333,7 @@ class _LichGiangDayState extends State<LichGiangDay> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  "Thứ $thu, $dateStr",
+                  "${getThuLabel(thu)}, $dateStr",
                   style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.red),
                 ),
                 const Divider(thickness: 1.5, color: Colors.black54), // 🔹 đường liền
