@@ -147,7 +147,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                   "studentId": studentId,
                   "studentName": details["studentName"],
                   "status": details["status"],
-                  "timeCheckedIn": details["timecheckedin"] ?? "Chưa điểm danh",
+                  "timeCheckedIn": details["timecheckedin"] ?? "Vắng mặt",
                   "bluetoothID": details["bluetoothID"] ?? "Không có",
                   "sessionId": sessionKey, // Đúng session
                 };
@@ -336,7 +336,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
             e['status'] = statusLabel;
             e['timeCheckedIn'] = ["Có mặt", "Đi trễ"].contains(statusLabel)
                 ? DateFormat('HH:mm').format(DateTime.now())
-                : "Chưa điểm danh";
+                : "Vắng mặt";
           }
         });
         print('✅ API ok – backend đã push Firebase, listener sẽ đồng bộ.');
@@ -380,7 +380,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
       "status": status,
       "timecheckedin": ["Có mặt", "Đi trễ"].contains(status)
           ? DateFormat('HH:mm').format(DateTime.now())
-          : "Chưa điểm danh",
+          : "Vắng mặt",
     }).then((_) {
       print("✅ Cập nhật điểm danh thành công cho $studentId");
     }).catchError((error) {
@@ -442,7 +442,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
       if (_showPresent && (status == "Có mặt" || status == "Đi trễ")) {
         matchesStatus = true;
       }
-      if (_showAbsent && (status == "Vắng mặt" || status == "Có phép" || status == "Chưa điểm danh")) {
+      if (_showAbsent && (status == "Vắng mặt" || status == "Có phép" || status == "Vắng mặt")) {
         matchesStatus = true;
       }
 
