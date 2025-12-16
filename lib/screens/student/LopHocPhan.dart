@@ -183,14 +183,35 @@ class _LopHocPhanScreenState extends State<LopHocPhanScreen> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       elevation: 1,
       child: ListTile(
-        title: Text('${mon.tenMonHoc} (${mon.maMonHoc})', style: const TextStyle(fontWeight: FontWeight.w600)),
-        subtitle: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Mã LHP: ${mon.maLopHocPhan}'),
-            Text('STC: ${mon.soTinChi}'),
-          ],
+        title: Text(
+          '${mon.tenMonHoc} (${mon.maMonHoc})',
+          style: const TextStyle(fontWeight: FontWeight.w600),
+          maxLines: 2, // Giới hạn tên môn 2 dòng cho gọn
+          overflow: TextOverflow.ellipsis,
+        ),
+        subtitle: Padding(
+          padding: const EdgeInsets.only(top: 4.0), // Cách title ra một chút
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Expanded: Phần này sẽ tự co giãn nếu text quá dài
+              Expanded(
+                child: Text(
+                  'Mã LHP: ${mon.maLopHocPhan}',
+                  style: TextStyle(fontSize: 13, color: Colors.grey[700]),
+                  maxLines: 1, // Chỉ hiện 1 dòng
+                  overflow: TextOverflow.ellipsis, // Dài quá thì hiện dấu ...
+                ),
+              ),
+              const SizedBox(width: 8), // Khoảng cách an toàn giữa Mã LHP và STC
+              // Text STC: Luôn hiển thị đầy đủ
+              Text(
+                'STC: ${mon.soTinChi}',
+                style: TextStyle(fontSize: 13, color: Colors.grey[700]),
+              ),
+            ],
+          ),
         ),
         trailing: const Icon(Icons.chevron_right),
         onTap: () {

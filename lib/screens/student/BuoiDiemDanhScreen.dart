@@ -451,7 +451,7 @@ class _BuoiDiemDanhScreenState extends State<BuoiDiemDanhScreen> with SingleTick
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text('Tiết: $time', style: const TextStyle(color: Colors.grey)),
+                                Text('Thời gian: $time', style: const TextStyle(color: Colors.grey)),
                                 TextButton(
                                   onPressed: () => showDetailModal(dd),
                                   child: const Text('Xem chi tiết »'),
