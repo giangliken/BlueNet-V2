@@ -10,12 +10,13 @@ class CustomQRScannerScreen extends StatefulWidget {
   final String mssv;
   final String accessToken;
   final String deviceId;
+
   const CustomQRScannerScreen({
     super.key,
     required this.mssv,
     required this.accessToken,
     required this.deviceId,
-    required this.userData
+    required this.userData,
   });
 
   @override
@@ -27,20 +28,47 @@ class _CustomQRScannerScreenState extends State<CustomQRScannerScreen> {
     torchEnabled: false,
     formats: [BarcodeFormat.qrCode],
     facing: CameraFacing.back,
+    // 1. Giảm tốc độ quét để camera có thời gian lấy nét và xử lý hình ảnh tốt hơn
+    detectionSpeed: DetectionSpeed.noDuplicates,
+    // 2. Tắt trả về ảnh nếu không dùng để giảm tải bộ nhớ
+    returnImage: false,
+    // 3. QUAN TRỌNG NHẤT: Thiết lập độ phân giải cao (HD hoặc Full HD)
+    // Size(1280, 720) là chuẩn HD, nét và mượt trên đa số điện thoại.
+    // Nếu muốn nét căng đét có thể thử Size(1920, 1080) nhưng máy yếu có thể lag.
+    cameraResolution: const Size(1280, 720),
   );
 
   double zoomLevel = 1.0;
   bool _isTorchOn = false;
   bool _isProcessing = false;
 
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
   void _onDetect(BarcodeCapture capture) async {
     final code = capture.barcodes.first.rawValue;
+
     if (code != null && !_isProcessing) {
-      setState(() => _isProcessing = true);
+      _isProcessing = true;
+
+      /// NGĂN SCAN LIÊN TỤC — DỪNG CAMERA NGAY
+      await controller.stop();
+
       await _submitCheckIn(code);
-      setState(() => _isProcessing = false);
+
+      /// Nếu vẫn đang ở màn scan + API báo lỗi → bật scan lại
+      if (mounted && !_navigatedSuccess) {
+        _isProcessing = false;
+        await controller.start();
+        setState(() {});
+      }
     }
   }
+
+  bool _navigatedSuccess = false;
 
   Future<void> _submitCheckIn(String code) async {
     final position = await _getCurrentPosition();
@@ -70,44 +98,67 @@ class _CustomQRScannerScreenState extends State<CustomQRScannerScreen> {
           receiveTimeout: const Duration(seconds: 10),
         ),
       );
+
+      if (!mounted) return;
+
       if (res.statusCode == 200) {
         final data = res.data;
+
         if (data['result'] == true) {
-          if (mounted) {
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(
-                builder: (context) => AttendanceSuccessScreen(
-                  message: data['message'] ?? 'Điểm danh thành công!',
-                  userData: widget.userData,
-                ),
+          _navigatedSuccess = true; // KHÔNG SCAN LẠI
+
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (context) => AttendanceSuccessScreen(
+                message: data['message'] ?? 'Điểm danh thành công!',
+                userData: widget.userData,
               ),
-            );
-          }
+            ),
+          );
+
         } else {
-          _showDialogError(data['message'] ?? 'Điểm danh thất bại!');
+          _showResultDialog(false, data['message'] ?? 'Điểm danh thất bại!');
         }
+
       } else {
-        _showDialogError("API trả về lỗi: ${res.statusCode}");
+        String msg = "";
+        if (res.data is Map && res.data.containsKey('message')) {
+          msg = res.data['message'] ?? "";
+        } else if (res.data is String) {
+          msg = res.data;
+        } else {
+          msg = "Đã xảy ra lỗi không xác định!";
+        }
+        _showResultDialog(false, msg);
       }
     } on DioException catch (e) {
       String msg;
+
       if (e.response?.statusCode == 404) {
         msg = 'Không tìm thấy buổi điểm danh!';
       } else if (e.type == DioExceptionType.connectionTimeout ||
           e.type == DioExceptionType.sendTimeout ||
           e.type == DioExceptionType.receiveTimeout) {
         msg = 'Timeout! Server không phản hồi (timeout 10s)';
-      } else if (e.type == DioExceptionType.badResponse) {
-        msg = 'Server trả về lỗi: ${e.response?.statusCode}\n${e.response?.data}';
+      } else if (e.type == DioExceptionType.badResponse &&
+          e.response?.data != null) {
+        var err = e.response!.data;
+        if (err is Map && err['message'] != null) {
+          msg = err['message'];
+        } else {
+          msg = err.toString();
+        }
       } else if (e.type == DioExceptionType.unknown) {
         msg = 'Lỗi mạng hoặc không xác định (network error)';
       } else {
         msg = 'Lỗi không xác định: ${e.message}';
       }
-      _showDialogError(msg);
+
+      _showResultDialog(false, msg);
+
     } catch (e) {
-      _showDialogError('Đã xảy ra lỗi: $e');
+      _showResultDialog(false, 'Đã xảy ra lỗi: $e');
     }
   }
 
@@ -132,7 +183,9 @@ class _CustomQRScannerScreenState extends State<CustomQRScannerScreen> {
       return null;
     }
 
-    return await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
+    return await Geolocator.getCurrentPosition(
+      desiredAccuracy: LocationAccuracy.high,
+    );
   }
 
   void _showMessage(String msg) {
@@ -141,18 +194,55 @@ class _CustomQRScannerScreenState extends State<CustomQRScannerScreen> {
     );
   }
 
-  void _showDialogError(String message) {
+  void _showResultDialog(bool isSuccess, String message) {
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text("Lỗi"),
-        content: Text(message),
-        actions: [
-          TextButton(
-            child: Text("OK"),
-            onPressed: () => Navigator.pop(ctx),
+      builder: (ctx) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        child: Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.error_outline, color: Colors.red, size: 48),
+              const SizedBox(height: 18),
+              Text(
+                message,
+                style: TextStyle(
+                  fontSize: 16,
+                  color: Colors.red[800],
+                  fontWeight: FontWeight.w500,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  icon: const Icon(Icons.close),
+                  label: const Text("Đóng"),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.red[400],
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                  onPressed: () {
+                    Navigator.pop(ctx);
+
+                    /// LỖI → đóng dialog → bật scan lại
+                    if (mounted && !_navigatedSuccess) {
+                      _isProcessing = false;
+                      controller.start();
+                      setState(() {});
+                    }
+                  },
+                ),
+              )
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -167,6 +257,7 @@ class _CustomQRScannerScreenState extends State<CustomQRScannerScreen> {
             controller: controller,
             onDetect: _onDetect,
           ),
+
           Positioned(
             top: MediaQuery.of(context).padding.top + 16,
             left: 16,
@@ -179,10 +270,10 @@ class _CustomQRScannerScreenState extends State<CustomQRScannerScreen> {
                   onTap: () => Navigator.pop(context),
                   child: CircleAvatar(
                     backgroundColor: Colors.white.withOpacity(0.8),
-                    child: Icon(Icons.close, color: Colors.black, size: 28),
+                    child: const Icon(Icons.close, color: Colors.black, size: 28),
                   ),
                 ),
-                Icon(Icons.circle, color: Colors.green, size: 14),
+                const Icon(Icons.circle, color: Colors.green, size: 14),
                 IconButton(
                   icon: Icon(
                     _isTorchOn ? Icons.flash_on : Icons.flash_off,
@@ -190,14 +281,13 @@ class _CustomQRScannerScreenState extends State<CustomQRScannerScreen> {
                   ),
                   onPressed: () async {
                     await controller.toggleTorch();
-                    setState(() {
-                      _isTorchOn = !_isTorchOn;
-                    });
+                    setState(() => _isTorchOn = !_isTorchOn);
                   },
                 ),
               ],
             ),
           ),
+
           Center(
             child: Container(
               width: 230,
@@ -209,6 +299,7 @@ class _CustomQRScannerScreenState extends State<CustomQRScannerScreen> {
               ),
             ),
           ),
+
           Positioned(
             bottom: 90,
             left: 32,
@@ -222,13 +313,17 @@ class _CustomQRScannerScreenState extends State<CustomQRScannerScreen> {
                     controller.setZoomScale(zoomLevel);
                     setState(() {});
                   },
-                  icon: Icon(Icons.zoom_out, color: Colors.white, size: 28),
+                  icon: const Icon(Icons.zoom_out, color: Colors.white, size: 28),
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   child: Text(
                     '${zoomLevel.toStringAsFixed(1)}x',
-                    style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 IconButton(
@@ -237,11 +332,12 @@ class _CustomQRScannerScreenState extends State<CustomQRScannerScreen> {
                     controller.setZoomScale(zoomLevel);
                     setState(() {});
                   },
-                  icon: Icon(Icons.zoom_in, color: Colors.white, size: 28),
+                  icon: const Icon(Icons.zoom_in, color: Colors.white, size: 28),
                 ),
               ],
             ),
           ),
+
           Positioned(
             bottom: 24,
             left: 0,
@@ -250,11 +346,11 @@ class _CustomQRScannerScreenState extends State<CustomQRScannerScreen> {
               child: RichText(
                 text: TextSpan(
                   text: "Tài khoản: ",
-                  style: TextStyle(color: Colors.white, fontSize: 18),
+                  style: const TextStyle(color: Colors.white, fontSize: 18),
                   children: [
                     TextSpan(
                       text: widget.mssv,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
                         fontSize: 20,
@@ -266,10 +362,13 @@ class _CustomQRScannerScreenState extends State<CustomQRScannerScreen> {
               ),
             ),
           ),
-          if (_isProcessing)
+
+          if (_isProcessing || _navigatedSuccess)
             Container(
               color: Colors.black45,
-              child: Center(child: CircularProgressIndicator(color: Colors.white)),
+              child: const Center(
+                child: CircularProgressIndicator(color: Colors.white),
+              ),
             ),
         ],
       ),
