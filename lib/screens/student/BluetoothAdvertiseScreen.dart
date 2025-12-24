@@ -56,7 +56,7 @@ class _BluetoothAdvertiseScreenState extends State<BluetoothAdvertiseScreen> {
             final studentData = Map<String, dynamic>.from(students[mssv]);
             final newStatus = studentData["status"]?.toString() ?? "";
 
-            if (newStatus == "Có mặt") {
+            if (newStatus == "Có mặt" || newStatus == "Đi trễ") {
               if (changedNodeKey != null && context.mounted) {
                 Navigator.pushReplacement(
                   context,
